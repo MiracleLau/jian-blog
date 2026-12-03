@@ -1,0 +1,27 @@
+{{define "content"}}
+<h1 class="auth-title">开始使用</h1>
+<p class="auth-sub">创建管理员账户。完成后安装向导会自动锁定。</p>
+{{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+<form method="post" action="/admin/setup" class="form">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <label class="field">
+    <span>站点名称</span>
+    <input type="text" name="site_title" value="我的博客" maxlength="60" autocomplete="off">
+  </label>
+  <label class="field">
+    <span>用户名</span>
+    <input type="text" name="username" required autofocus autocomplete="username"
+           pattern="[A-Za-z0-9_-]{3,32}" title="3–32 位字母、数字、下划线或短横线">
+  </label>
+  <label class="field">
+    <span>密码</span>
+    <input type="password" name="password" required minlength="10" autocomplete="new-password">
+    <small>至少 10 个字符，建议使用密码管理器生成。</small>
+  </label>
+  <label class="field">
+    <span>确认密码</span>
+    <input type="password" name="password_confirm" required minlength="10" autocomplete="new-password">
+  </label>
+  <button type="submit" class="btn primary">创建管理员</button>
+</form>
+{{end}}

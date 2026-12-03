@@ -1,0 +1,70 @@
+{{define "content"}}
+<div class="page-actions">
+  <p class="muted">小工具按区域显示，主题在 <span class="mono">{{`{{.Widgets.区域}}`}}</span> 中读取。这里只管理数据，具体外观由主题决定。</p>
+</div>
+
+<section class="box widget-add">
+  <h2>添加小工具</h2>
+  <form method="post" action="/admin/widgets" class="widget-add-form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label class="field">
+      <span>区域</span>
+      <select name="area">
+        {{range .Areas}}<option value="{{.Key}}">{{.Label}}</option>{{end}}
+      </select>
+    </label>
+    <label class="field">
+      <span>类型</span>
+      <select name="type">
+        {{range .Types}}<option value="{{.Key}}">{{.Label}}</option>{{end}}
+      </select>
+    </label>
+    <label class="field">
+      <span>标题（可留空）</span>
+      <input type="text" name="title" maxlength="80" placeholder="使用默认标题">
+    </label>
+    <label class="field">
+      <span>配置（仅「链接」使用）</span>
+      <textarea name="config" rows="3" class="mono" placeholder="友邻 | https://example.com&#10;关于 | /about"></textarea>
+    </label>
+    <div class="actions"><button type="submit" class="btn primary">添加</button></div>
+  </form>
+</section>
+
+{{if .Widgets}}
+<section class="widget-list-admin">
+  {{range .Widgets}}
+  <article class="box widget-row">
+    <div class="widget-row-main">
+      <div>
+        <h3>{{if .Title}}{{.Title}}{{else}}{{.Type}}{{end}}</h3>
+        <p class="muted mono">{{.Area}} · {{.Type}} · 排序 {{.Sort}}</p>
+      </div>
+      <div class="widget-row-actions">
+        <form method="post" action="/admin/widgets/move">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button type="submit" name="direction" value="up" class="btn small" aria-label="上移">↑</button>
+          <button type="submit" name="direction" value="down" class="btn small" aria-label="下移">↓</button>
+        </form>
+        <form method="post" action="/admin/widgets/toggle">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <input type="hidden" name="enabled" value="{{if .Enabled}}{{else}}1{{end}}">
+          <button type="submit" class="btn small">{{if .Enabled}}停用{{else}}启用{{end}}</button>
+        </form>
+        <form method="post" action="/admin/widgets/delete">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button type="submit" class="btn small danger">删除</button>
+        </form>
+      </div>
+    </div>
+    {{if eq .Type "links"}}{{if .Config}}<pre class="widget-config mono">{{.Config}}</pre>{{end}}{{end}}
+  </article>
+  {{end}}
+</section>
+{{else}}
+<p class="muted">还没有小工具。默认主题会在侧边栏显示它们。</p>
+{{end}}
+{{end}}

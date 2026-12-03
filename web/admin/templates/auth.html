@@ -1,0 +1,16 @@
+{{define "auth"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · 后台</title>
+<link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body class="auth-body">
+<main class="auth-card">
+  <a class="brand auth-brand" href="/">简记</a>
+  {{template "content" .}}
+  <footer class="auth-foot">myblog {{.Version}}</footer>
+</main>
+</body>
+</html>{{end}}

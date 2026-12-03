@@ -1,0 +1,21 @@
+{{if .Posts}}
+<section class="post-list">
+  {{range .Posts}}
+  <article class="post-row">
+    <time class="post-date">{{.Date}}</time>
+    <div class="post-body">
+      <h2 class="post-title"><a href="{{.Path}}">{{.Title}}</a></h2>
+      {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+    </div>
+  </article>
+  {{end}}
+</section>
+
+{{if or .PrevURL .NextURL}}
+<nav class="pagination" aria-label="分页">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span></span>{{end}}
+  <span class="faint">第 {{.Page}} / {{.TotalPages}} 页</span>
+  {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span></span>{{end}}
+</nav>
+{{end}}
+{{end}}

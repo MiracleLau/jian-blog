@@ -1,0 +1,22 @@
+{{define "content"}}
+<section class="box backup-box">
+  <h2>下载备份</h2>
+  <p class="muted">包含一份一致的 SQLite 数据库快照和全部上传文件。适合整站迁移或回滚。</p>
+  <div class="actions">
+    <a class="btn primary" href="/admin/backup/download">下载备份 zip</a>
+    <a class="btn" href="/admin/backup/export">导出 Markdown</a>
+  </div>
+</section>
+
+<section class="box">
+  <h2>恢复</h2>
+  <p class="muted">恢复会覆盖数据库和上传目录，必须在停止服务后执行：</p>
+  <pre class="mono backup-code">blog restore myblog-backup-20260101-1200.zip</pre>
+  <p class="muted">空环境直接执行即可；已有数据时加 <span class="mono">-force</span> 覆盖。恢复后启动 <span class="mono">blog serve</span>，必要时运行 <span class="mono">blog migrate</span>。</p>
+</section>
+
+<section class="box">
+  <h2>Markdown 导出</h2>
+  <p class="muted">每篇文章一个 <span class="mono">.md</span> 文件，包含标题、路径、状态、日期、分类、标签等 front matter；块文章另存一份 <span class="mono">.blocks.json</span>。图片沿用 <span class="mono">uploads/</span> 路径。</p>
+</section>
+{{end}}

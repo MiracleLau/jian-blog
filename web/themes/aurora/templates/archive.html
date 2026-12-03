@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body style="--accent-base: {{themeOption "accent"}}">
+{{template "partials/header.html" .}}
+
+<main id="main" tabindex="-1" class="aurora-wrap">
+  <section class="aurora-hero">
+    <p class="aurora-kicker">归档</p>
+    <h1>所有文章</h1>
+  </section>
+  <section class="aurora-posts layout-list">
+    {{range .Posts}}
+    <article class="aurora-card">
+      <p class="aurora-date">{{.Date}}</p>
+      <h2><a href="{{.Path}}">{{.Title}}</a></h2>
+      {{if .Summary}}<p class="aurora-summary">{{.Summary}}</p>{{end}}
+    </article>
+    {{else}}
+    <p class="aurora-empty">还没有已发布的文章。</p>
+    {{end}}
+  </section>
+  {{if or .PrevURL .NextURL}}
+  <nav class="aurora-pager" aria-label="分页">
+    {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span></span>{{end}}
+    <span>第 {{.Page}} / {{.TotalPages}} 页</span>
+    {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span></span>{{end}}
+  </nav>
+  {{end}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

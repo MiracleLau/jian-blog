@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: true
+      - run: make check
+      - run: go test -race ./...
+      - run: CGO_ENABLED=0 go build -trimpath ./cmd/blog
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: true
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - run: $(go env GOPATH)/bin/govulncheck ./...
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg VERSION=ci -t myblog:ci .
+      - name: Smoke test container
+        run: |
+          set -e
+          trap 'docker rm -f myblog-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name myblog-ci -p 18080:8917 \
+            --tmpfs /data:rw,uid=65532,gid=65532 \
+            --tmpfs /themes:rw,uid=65532,gid=65532 \
+            -e BLOG_BASE_URL=http://127.0.0.1:18080 myblog:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18080/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/healthz
+          curl -fsS -o /dev/null http://127.0.0.1:18080/
+          docker logs myblog-ci

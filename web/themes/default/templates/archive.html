@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<main class="wrap" id="main" tabindex="-1">
+  <section class="intro">
+    <p class="eyebrow">归档</p>
+    <h1>所有文章</h1>
+    <p class="lead">按发布时间排列。</p>
+  </section>
+
+  {{template "partials/post-list.html" .}}
+
+  {{if not .Posts}}
+  <section class="empty"><p>还没有已发布的文章。</p></section>
+  {{end}}
+{{template "partials/sidebar.html" .}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

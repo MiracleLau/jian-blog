@@ -1,0 +1,49 @@
+[theme]
+name = "晨光"
+slug = "aurora"
+version = "1.0.0"
+author = "myblog"
+description = "明亮、圆润的卡片式主题，和「简记」完全不同的排版。"
+screenshot = ""
+requires = ">=0.1.0"
+
+[supports]
+featured_image = true
+excerpt = true
+toc = true
+reading_time = true
+page_templates = true
+dark_mode = true
+
+[menus]
+primary = "主导航"
+footer = "页脚导航"
+
+[widget_areas]
+sidebar = "侧边栏"
+footer = "页脚小组件"
+
+[options.accent]
+type = "color"
+label = "强调色"
+default = "#B25E3E"
+description = "卡片边框、按钮和链接使用"
+
+[options.layout]
+type = "select"
+label = "首页布局"
+default = "cards"
+choices = [
+  { value = "cards", label = "卡片" },
+  { value = "list", label = "列表" }
+]
+
+[options.show_intro]
+type = "checkbox"
+label = "显示首页介绍"
+default = true
+
+[page_templates.wide]
+name = "宽屏页面"
+file = "page.html"
+description = "与默认页面一致，示例声明"

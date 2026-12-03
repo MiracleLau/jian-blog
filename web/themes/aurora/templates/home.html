@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body style="--accent-base: {{themeOption "accent"}}">
+{{template "partials/header.html" .}}
+
+<main id="main" tabindex="-1" class="aurora-wrap">
+  {{if themeOption "show_intro"}}
+  <section class="aurora-hero">
+    <p class="aurora-kicker">最近更新</p>
+    <h1>{{.SiteTitle}}</h1>
+    <p class="aurora-lead">把日子写成可以回看的段落。</p>
+  </section>
+  {{end}}
+
+  <section class="aurora-posts layout-{{themeOption "layout"}}">
+    {{range .Posts}}
+    <article class="aurora-card">
+      <p class="aurora-date">{{.Date}}</p>
+      <h2><a href="{{.Path}}">{{.Title}}</a></h2>
+      {{if .Summary}}<p class="aurora-summary">{{.Summary}}</p>{{end}}
+      <a class="aurora-more" href="{{.Path}}">阅读 →</a>
+    </article>
+    {{else}}
+    <p class="aurora-empty">还没有文章。</p>
+    {{end}}
+  </section>
+
+  {{if or .PrevURL .NextURL}}
+  <nav class="aurora-pager" aria-label="分页">
+    {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span></span>{{end}}
+    <span>第 {{.Page}} / {{.TotalPages}} 页</span>
+    {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span></span>{{end}}
+  </nav>
+  {{end}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

@@ -1,0 +1,18 @@
+{{define "content"}}
+<h1 class="auth-title">登录</h1>
+<p class="auth-sub">使用管理员账户进入后台。</p>
+{{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+<form method="post" action="/admin/login" class="form">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="next" value="{{.Next}}">
+  <label class="field">
+    <span>用户名</span>
+    <input type="text" name="username" required autofocus autocomplete="username">
+  </label>
+  <label class="field">
+    <span>密码</span>
+    <input type="password" name="password" required autocomplete="current-password">
+  </label>
+  <button type="submit" class="btn primary">登录</button>
+</form>
+{{end}}

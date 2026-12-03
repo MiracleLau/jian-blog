@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body style="--accent-base: {{themeOption "accent"}}">
+{{template "partials/header.html" .}}
+
+<main id="main" tabindex="-1" class="aurora-wrap aurora-reading">
+  <article>
+    <header class="aurora-article-head">
+      <p class="aurora-kicker">文章</p>
+      <h1>{{.Post.Title}}</h1>
+      {{if .Post.Date}}<p class="aurora-date">{{.Post.Date}}</p>{{end}}
+      {{if .Post.Summary}}<p class="aurora-lead">{{.Post.Summary}}</p>{{end}}
+    </header>
+    <div class="aurora-prose">
+      {{.Content}}
+    </div>
+  </article>
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

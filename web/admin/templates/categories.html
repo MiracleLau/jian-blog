@@ -1,0 +1,65 @@
+{{define "content"}}
+<form method="post" action="{{if .Editing}}/admin/categories/{{.Form.ID}}{{else}}/admin/categories{{end}}" class="box">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <h2>{{if .Editing}}编辑分类{{else}}新建分类{{end}}</h2>
+  <div class="option-grid">
+    <label class="field">
+      <span>名称</span>
+      <input type="text" name="name" value="{{.Form.Name}}" required maxlength="80">
+    </label>
+    <label class="field">
+      <span>别名</span>
+      <input type="text" name="slug" value="{{.Form.Slug}}" placeholder="留空自动生成" maxlength="80">
+      <small>用于 <span class="mono">/category/别名</span>，全站唯一。</small>
+    </label>
+    <label class="field">
+      <span>父分类</span>
+      <select name="parent_id">
+        <option value="">顶级分类</option>
+        {{$selected := .Form.ParentID}}
+        {{range .Options}}<option value="{{.ID}}" {{if eq (printf "%d" .ID) $selected}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </label>
+    <label class="field">
+      <span>描述</span>
+      <input type="text" name="description" value="{{.Form.Description}}" maxlength="500">
+    </label>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn primary">{{if .Editing}}保存{{else}}创建{{end}}</button>
+    {{if .Editing}}<a class="btn" href="/admin/categories">取消</a>{{end}}
+  </div>
+</form>
+
+<section class="box">
+  <h2>分类列表</h2>
+  {{if .Rows}}
+  <div class="table-wrap">
+    <table class="list-table">
+      <thead>
+        <tr><th>名称</th><th>别名</th><th>文章</th><th>父分类</th><th><span class="sr-only">操作</span></th></tr>
+      </thead>
+      <tbody>
+        {{range .Rows}}
+        <tr>
+          <td class="cell-title">{{.Label}}</td>
+          <td class="cell-path"><a class="mono" href="/category/{{.Slug}}" target="_blank" rel="noopener">{{.Slug}}</a></td>
+          <td class="muted">{{.PostCount}}</td>
+          <td class="muted">{{if .ParentName}}{{.ParentName}}{{else}}—{{end}}</td>
+          <td class="cell-actions">
+            <a class="btn" href="/admin/categories?edit={{.ID}}">编辑</a>
+            <form method="post" action="/admin/categories/{{.ID}}/delete" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+              <button type="submit" class="btn danger" data-confirm="删除分类？文章和子分类会移到上一级。">删除</button>
+            </form>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">还没有分类。先在上方创建一个。</p>
+  {{end}}
+</section>
+{{end}}

@@ -1,0 +1,7 @@
+.git
+blog
+data
+themes
+*.zip
+*.db
+.DS_Store

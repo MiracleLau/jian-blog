@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<main class="wrap" id="main" tabindex="-1">
+  <section class="intro">
+    <p class="eyebrow">最近</p>
+    <h1>{{.SiteTitle}}</h1>
+    <p class="lead">一个安静的角落，用来写点东西。</p>
+  </section>
+
+  {{if .Posts}}
+  <section class="post-list">
+    {{range .Posts}}
+    <article class="post-row">
+      <time class="post-date">{{.Date}}</time>
+      <div class="post-body">
+        <h2 class="post-title"><a href="{{.Path}}">{{.Title}}</a></h2>
+        {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+      </div>
+    </article>
+    {{end}}
+  </section>
+
+  {{if or .PrevURL .NextURL}}
+  <nav class="pagination" aria-label="分页">
+    {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span></span>{{end}}
+    <span class="faint">第 {{.Page}} / {{.TotalPages}} 页</span>
+    {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span></span>{{end}}
+  </nav>
+  {{end}}
+  {{else}}
+  <section class="empty">
+    <p>还没有文章。</p>
+    <p class="faint">进入后台，开始写下第一篇。</p>
+    <a class="quiet-link" href="/admin/">进入后台 →</a>
+  </section>
+  {{end}}
+{{template "partials/sidebar.html" .}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

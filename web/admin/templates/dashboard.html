@@ -1,0 +1,37 @@
+{{define "content"}}
+<section class="grid">
+  <div class="box">
+    <h2>站点</h2>
+    <p class="big">{{.SiteTitle}}</p>
+    <p class="muted">数据保存在本地 SQLite，单二进制运行。</p>
+  </div>
+  <div class="box">
+    <h2>主题</h2>
+    <p class="big">{{.ThemeName}} <span class="muted">{{.ThemeVersion}}</span></p>
+    <p class="muted">当前使用内置默认主题「简记」。</p>
+    <form method="post" action="/admin/theme/reload" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+      <button type="submit" class="btn">重新解析模板</button>
+    </form>
+  </div>
+</section>
+
+<section class="box">
+  <h2>下一步</h2>
+  <ol class="steps">
+    <li><strong>P0 已完成</strong>：启动、迁移、登录、CSRF、主题骨架。</li>
+    <li>文章/页面使用 Markdown 编辑，默认即时渲染（Vditor IR）。</li>
+    <li>P2 将加入主题选项、菜单、小工具与子主题。</li>
+  </ol>
+</section>
+
+<section class="box">
+  <h2>状态</h2>
+  <dl class="kv">
+    <dt>健康检查</dt><dd><a href="/healthz">/healthz</a></dd>
+    <dt>数据目录</dt><dd class="mono">data/</dd>
+    <dt>数据库</dt><dd>SQLite · WAL · 外键开启</dd>
+    <dt>会话</dt><dd>服务端存 token hash，Cookie 仅 HttpOnly</dd>
+  </dl>
+</section>
+{{end}}

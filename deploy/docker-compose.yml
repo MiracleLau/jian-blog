@@ -1,0 +1,19 @@
+services:
+  blog:
+    build:
+      context: ..
+      args:
+        VERSION: ${VERSION:-dev}
+    image: myblog:${VERSION:-dev}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8917:8917"
+    environment:
+      BLOG_BASE_URL: https://blog.example.com
+      BLOG_ENV: production
+      BLOG_LOG_LEVEL: info
+      # 生产环境建议显式固定，不要依赖自动生成
+      BLOG_SECRET: ${BLOG_SECRET:?set BLOG_SECRET}
+    volumes:
+      - ../data:/data
+      - ../themes:/themes

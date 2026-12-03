@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<main class="wrap reading" id="main" tabindex="-1">
+  <article>
+    <header class="post-head">
+      <p class="eyebrow">文章</p>
+      <h1>{{.Post.Title}}</h1>
+      {{if .Post.Date}}<p class="post-meta">{{.Post.Date}}</p>{{end}}
+      {{if .Post.Summary}}<p class="post-lead">{{.Post.Summary}}</p>{{end}}
+    </header>
+    <div class="prose">
+      {{.Content}}
+    </div>
+  </article>
+{{template "partials/sidebar.html" .}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

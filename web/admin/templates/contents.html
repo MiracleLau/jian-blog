@@ -1,0 +1,72 @@
+{{define "content"}}
+<div class="page-actions">
+  <p class="muted">共 {{.Total}} 条内容{{if .Kind}} · {{kindText .Kind}}{{end}}</p>
+  <div class="actions">
+    <a class="btn" href="/admin/contents/new?kind=post">新建文章</a>
+    <a class="btn" href="/admin/contents/new?kind=page">新建页面</a>
+  </div>
+</div>
+
+<form method="get" action="/admin/contents" class="filters">
+  <select name="kind" aria-label="类型">
+    <option value="">全部类型</option>
+    <option value="post" {{if eq .Kind "post"}}selected{{end}}>文章</option>
+    <option value="page" {{if eq .Kind "page"}}selected{{end}}>页面</option>
+  </select>
+  <select name="status" aria-label="状态">
+    <option value="">全部状态</option>
+    <option value="draft" {{if eq .Status "draft"}}selected{{end}}>草稿</option>
+    <option value="published" {{if eq .Status "published"}}selected{{end}}>已发布</option>
+    <option value="scheduled" {{if eq .Status "scheduled"}}selected{{end}}>定时</option>
+  </select>
+  <input type="search" name="q" value="{{.Query}}" placeholder="搜索标题或正文">
+  <button type="submit" class="btn">筛选</button>
+</form>
+
+{{if .Items}}
+<form method="post" action="/admin/contents/bulk" class="bulk-form">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div class="table-wrap">
+    <table class="list-table">
+      <thead>
+        <tr><th class="cell-check"><span class="sr-only">选择</span></th><th>标题</th><th>路径</th><th>类型</th><th>状态</th><th>更新</th><th><span class="sr-only">操作</span></th></tr>
+      </thead>
+      <tbody>
+        {{range .Items}}
+        <tr>
+          <td class="cell-check"><input type="checkbox" name="ids" value="{{.ID}}" aria-label="选择 {{.Title}}"></td>
+          <td class="cell-title"><a href="/admin/contents/{{.ID}}/edit">{{.Title}}</a>{{if .Pinned}} <span class="pin">置顶</span>{{end}}</td>
+          <td class="mono cell-path">{{.Path}}</td>
+          <td class="muted">{{kindText .Kind}}</td>
+          <td><span class="status status-{{.Status}}">{{statusText .Status}}</span></td>
+          <td class="muted">{{shortDate .UpdatedAt}}</td>
+          <td class="cell-actions"><a href="/admin/contents/{{.ID}}/edit">编辑</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bulk-actions">
+    <select name="action" aria-label="批量操作">
+      <option value="publish">发布所选</option>
+      <option value="draft">转为草稿</option>
+      <option value="delete">删除所选</option>
+    </select>
+    <button type="submit" class="btn" data-confirm="对所选内容执行这个操作？">执行</button>
+  </div>
+</form>
+
+<nav class="pager" aria-label="分页">
+  <span class="muted">第 {{.Page}} / {{.TotalPages}} 页</span>
+  {{if .PrevURL}}<a class="btn" href="{{.PrevURL}}">上一页</a>{{end}}
+  {{if .NextURL}}<a class="btn" href="{{.NextURL}}">下一页</a>{{end}}
+</nav>
+{{else}}
+<div class="box empty">
+  <h2>还没有内容</h2>
+  <p class="muted">从一篇文章开始。</p>
+  <a class="btn primary" href="/admin/contents/new?kind=post">新建文章</a>
+</div>
+{{end}}
+{{end}}

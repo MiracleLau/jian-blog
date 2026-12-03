@@ -1,0 +1,28 @@
+[Unit]
+Description=myblog
+After=network.target
+
+[Service]
+Type=simple
+User=myblog
+Group=myblog
+WorkingDirectory=/opt/myblog
+Environment=BLOG_DATA_DIR=/var/lib/myblog
+Environment=BLOG_THEMES_DIR=/opt/myblog/themes
+Environment=BLOG_BASE_URL=https://blog.example.com
+Environment=BLOG_ENV=production
+# 也可把 BLOG_SECRET 放进 EnvironmentFile，权限 0600
+# EnvironmentFile=/etc/myblog/env
+ExecStart=/opt/myblog/blog serve -addr 127.0.0.1:8917
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/myblog
+AmbientCapabilities=
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

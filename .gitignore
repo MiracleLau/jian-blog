@@ -1,0 +1,13 @@
+# build output
+/blog
+
+# runtime data and user themes
+/data/
+/themes/
+
+# sqlite leftovers
+*.db
+*.db-shm
+*.db-wal
+
+.DS_Store

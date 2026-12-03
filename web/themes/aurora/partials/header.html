@@ -1,0 +1,8 @@
+<header class="aurora-head">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <a class="aurora-brand" href="/">{{.SiteTitle}}</a>
+  <nav class="aurora-nav" aria-label="主导航">
+    {{template "navtree" .Menu}}
+  </nav>
+</header>
+{{define "navtree"}}{{range .}}<span class="nav-item"><a href="{{.URL}}" class="{{if .Active}}active{{end}}" {{if .Active}}aria-current="page"{{end}}>{{.Title}}</a>{{if .Children}}<span class="subnav">{{template "navtree" .Children}}</span>{{end}}</span>{{end}}{{end}}

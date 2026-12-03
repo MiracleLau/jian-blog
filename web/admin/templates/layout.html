@@ -1,0 +1,47 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{.CSRF}}">
+<title>{{.Title}} · 后台</title>
+<link rel="stylesheet" href="/admin/static/vditor/dist/index.css?v={{.Version}}">
+<link rel="stylesheet" href="/admin/static/admin.css?v={{.Version}}">
+<script src="/admin/static/admin.js?v={{.Version}}" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="后台侧栏">
+    <a class="brand" href="/admin/">简记 <span>后台</span></a>
+    <nav class="nav">
+      <a href="/admin/" class="{{if eq .Active "dashboard"}}active{{end}}">仪表盘</a>
+      <a href="/admin/contents" class="{{if eq .Active "contents"}}active{{end}}">内容</a>
+      <a href="/admin/categories" class="{{if eq .Active "categories"}}active{{end}}">分类</a>
+      <a href="/admin/media" class="{{if eq .Active "media"}}active{{end}}">媒体</a>
+      <a href="/admin/menus" class="{{if eq .Active "menus"}}active{{end}}">菜单</a>
+      <a href="/admin/widgets" class="{{if eq .Active "widgets"}}active{{end}}">小工具</a>
+      <a href="/admin/theme" class="{{if eq .Active "theme"}}active{{end}}">主题</a>
+      <a href="/admin/backup" class="{{if eq .Active "backup"}}active{{end}}">备份</a>
+      <span class="soon">设置</span>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">查看站点</a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+        <button type="submit" class="link-btn">退出登录</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <h1>{{.Title}}</h1>
+      <span class="who">{{if .User}}{{.User.Username}}{{end}}</span>
+    </header>
+    {{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
+    {{if .Error}}<p class="form-error" role="alert">{{.Error}}</p>{{end}}
+    {{template "content" .}}
+    <footer class="foot">myblog {{.Version}}</footer>
+  </main>
+</div>
+</body>
+</html>{{end}}

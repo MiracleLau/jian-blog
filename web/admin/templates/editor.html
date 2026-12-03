@@ -1,0 +1,125 @@
+{{define "content"}}
+<form id="content-form" method="post" action="{{.ActionURL}}" class="editor-form"
+      {{if .AutosaveURL}}data-autosave="{{.AutosaveURL}}"{{end}}>
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="kind" value="{{.Kind}}">
+  <input type="hidden" name="version" value="{{.Version}}">
+
+  <div class="editor-bar">
+    <a class="btn" href="/admin/contents">返回</a>
+    <span class="bar-title">{{kindText .Kind}}</span>
+    {{if .AutosaveURL}}<span class="autosave-state" id="autosave-state" role="status" aria-live="polite"></span>{{end}}
+    {{if and (not .IsNew) .PreviewURL}}<a class="btn" target="_blank" rel="noopener" href="{{.PreviewURL}}">预览</a>{{end}}
+    <span class="bar-spacer"></span>
+    {{if not .IsNew}}<button type="submit" form="delete-form" class="btn danger" data-confirm="确定删除这条内容？">删除</button>{{end}}
+    <button type="submit" class="btn primary">保存</button>
+  </div>
+
+  <div class="editor-layout">
+    <div class="editor-main">
+      <input class="title-input" type="text" name="title" value="{{.ContentTitle}}"
+             placeholder="标题" required maxlength="200" autofocus>
+      <label class="path-field">
+        <span class="mono">/</span>
+        <input type="text" name="path" value="{{.ContentPath}}" placeholder="路径，留空则根据标题生成">
+      </label>
+
+      {{if .IsNew}}
+      <p class="editor-hint">默认即时渲染：边写边看排版结果。</p>
+      {{end}}
+
+      <div id="vditor" class="vditor-holder" aria-label="Markdown 正文"></div>
+      <textarea id="markdown" name="markdown" hidden>{{.Markdown}}</textarea>
+    </div>
+
+    <aside class="editor-side">
+      <div class="side-block">
+        <label class="field">
+          <span>状态</span>
+          <select name="status">
+            <option value="draft" {{if eq .Status "draft"}}selected{{end}}>草稿</option>
+            <option value="published" {{if eq .Status "published"}}selected{{end}}>已发布</option>
+            <option value="scheduled" {{if eq .Status "scheduled"}}selected{{end}}>定时</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>发布时间</span>
+          <input type="datetime-local" name="published_at" value="{{.PublishValue}}">
+          <small>已发布留空则用当前时间；定时必须填未来时间。</small>
+        </label>
+        <label class="check"><input type="checkbox" name="pinned" value="1" {{if .Pinned}}checked{{end}}> 置顶</label>
+      </div>
+
+      <div class="side-block">
+        <label class="field">
+          <span>摘要</span>
+          <textarea name="summary" rows="4" maxlength="300" placeholder="不填则使用正文开头">{{.Summary}}</textarea>
+        </label>
+        <label class="field">
+          <span>封面图片地址</span>
+          <input type="text" name="cover" value="{{.Cover}}" placeholder="/uploads/... 或 https://...">
+        </label>
+      </div>
+
+      <div class="side-block">
+        <label class="field">
+          <span>分类</span>
+          <select name="category_id">
+            <option value="">无分类</option>
+            {{range .Categories}}<option value="{{.ID}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>{{end}}
+          </select>
+          <small>在「分类」里创建和调整层级。</small>
+        </label>
+        <label class="field">
+          <span>标签</span>
+          <input type="text" name="tags" value="{{.TagNames}}" placeholder="用逗号分隔，例如：Go, 笔记">
+        </label>
+        {{if and (eq .Kind "page") .Templates}}
+        <label class="field">
+          <span>页面模板</span>
+          <select name="template">
+            <option value="">默认页面模板</option>
+            {{range .Templates}}
+            <option value="{{.Key}}" {{if eq .Key $.Template}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+          </select>
+          {{range .Templates}}{{if .Description}}<small>{{.Name}}：{{.Description}}</small>{{end}}{{end}}
+        </label>
+        {{end}}
+        {{if and (eq .Kind "page") .TemplateMissing}}<small class="form-error">原来的页面模板已不在当前主题中，保存后会回退到默认页面模板。</small>{{end}}
+      </div>
+
+      {{if .Revisions}}
+      <div class="side-block revisions">
+        <h2>版本历史</h2>
+        <p class="muted small">保留最近 20 个快照。恢复会先保存当前版本。</p>
+        {{range .Revisions}}
+        <form method="post" action="/admin/contents/{{$.ID}}/revisions/{{.ID}}/restore" class="revision-row">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="version" value="{{$.Version}}">
+          <div>
+            <span class="mono">{{shortDate .CreatedAt}}</span>
+            <small>{{if .Note}}{{.Note}}{{else}}Markdown{{end}}</small>
+          </div>
+          <button type="submit" class="btn small" data-confirm="恢复这个版本？当前内容会先存为新快照。">恢复</button>
+        </form>
+        {{end}}
+      </div>
+      {{end}}
+
+      <p class="side-hint">发布后修改路径会自动写入 301。路径不能使用 admin、api 等保留前缀。</p>
+    </aside>
+  </div>
+</form>
+
+{{if not .IsNew}}
+<form id="delete-form" method="post" action="{{.DeleteURL}}">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+</form>
+{{end}}
+
+<script id="vditorIconScript" src="/admin/static/vditor/dist/js/icons/ant.js?v={{.Version}}" defer></script>
+<script src="/admin/static/vditor/dist/index.min.js?v={{.Version}}" defer></script>
+<script src="/admin/static/editor.js?v={{.Version}}" defer></script>
+<script src="/admin/static/autosave.js?v={{.Version}}" defer></script>
+{{end}}

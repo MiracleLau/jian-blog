@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="page-actions">
+  <p class="muted">共 {{.Total}} 个文件，第 {{.Page}} / {{.TotalPages}} 页</p>
+  <div class="actions">
+    <a class="btn" href="/admin/contents/new?kind=post">去写文章</a>
+  </div>
+</div>
+
+{{if .Items}}
+<div class="media-grid">
+  {{range .Items}}
+  <figure class="media-card">
+    <a href="{{.Path}}" target="_blank" rel="noopener" class="media-preview">
+      <img src="{{if .ThumbPath}}{{.ThumbPath}}{{else}}{{.Path}}{{end}}" alt="{{.OriginalName}}" loading="lazy">
+    </a>
+    <figcaption>
+      <p class="media-name" title="{{.OriginalName}}">{{.OriginalName}}</p>
+      <p class="media-meta">{{.Width}}×{{.Height}} · {{.MIME}} · {{shortDate .CreatedAt}}</p>
+      <div class="media-actions">
+        <button type="button" class="btn" data-copy="{{.Path}}">复制地址</button>
+        <a class="btn" href="{{.Path}}" target="_blank" rel="noopener">查看</a>
+        <form method="post" action="/admin/media/{{.ID}}/delete">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <button type="submit" class="btn danger" data-confirm="删除这个文件？被引用的文件不会被删除。">删除</button>
+        </form>
+      </div>
+      <p class="media-path mono">{{.Path}}</p>
+    </figcaption>
+  </figure>
+  {{end}}
+</div>
+{{end}}
+
+{{if gt .TotalPages 1}}
+<nav class="pager" aria-label="分页">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span></span>{{end}}
+  <span class="muted">第 {{.Page}} / {{.TotalPages}} 页</span>
+  {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span></span>{{end}}
+</nav>
+{{end}}
+
+{{if not .Items}}
+<div class="box empty">
+  <h2>媒体库还是空的</h2>
+  <p class="muted">在文章编辑器里插入图片，文件会出现在这里。</p>
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,130 @@
+{{define "content"}}
+<div class="theme-current box">
+  <div>
+    <p class="eyebrow">当前主题</p>
+    <h2>{{.Current.Name}} <span class="muted mono">v{{.Current.Version}}</span></h2>
+    <p class="muted">{{.Current.Description}}</p>
+    {{if .Current.Parent}}<p class="muted">父主题：{{.Current.Parent}}</p>{{end}}
+    {{if .Current.HasLua}}<p class="muted">包含 theme.lua（{{if .LuaEnabled}}Lua 已启用{{else}}Lua 已禁用，设置 BLOG_LUA_ENABLED=true 开启{{end}}）</p>{{end}}
+  </div>
+  <form method="post" action="/admin/theme/reload">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <button type="submit" class="btn">重新解析模板</button>
+  </form>
+</div>
+
+{{if .Previewing}}
+<div class="box theme-preview">
+  <p>正在预览主题 <span class="mono">{{.Previewing}}</span>。只有当前浏览器能看到，其他访客仍使用正式主题。</p>
+  <form method="post" action="/admin/theme/preview/stop">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <button type="submit" class="btn">退出预览</button>
+  </form>
+</div>
+{{end}}
+
+{{if .Options}}
+<form method="post" action="/admin/theme/options" class="box theme-options">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <h2>主题选项</h2>
+  <div class="option-grid">
+    {{range .Options}}
+    <label class="field">
+      <span>{{.Label}}</span>
+      {{if eq .Type "textarea"}}
+      <textarea name="{{.Key}}" rows="4">{{.Value}}</textarea>
+      {{else if eq .Type "select"}}
+      {{$field := .}}
+      <select name="{{.Key}}">
+        {{range .Choices}}
+        <option value="{{.Value}}" {{if eq .Value $field.Value}}selected{{end}}>{{.Label}}</option>
+        {{end}}
+      </select>
+      {{else if eq .Type "checkbox"}}
+      <span class="check"><input type="checkbox" name="{{.Key}}" value="1" {{if .Checked}}checked{{end}}> 启用</span>
+      {{else if eq .Type "color"}}
+      <span class="color-row">
+        <input type="text" name="{{.Key}}" value="{{.Value}}" placeholder="#416B5B" pattern="#[0-9a-fA-F]{3,8}">
+        <input type="color" value="{{.Value}}" aria-label="{{.Label}}" disabled>
+      </span>
+      {{else if eq .Type "number"}}
+      <input type="number" name="{{.Key}}" value="{{.Value}}" step="any">
+      {{else}}
+      <input type="text" name="{{.Key}}" value="{{.Value}}">
+      {{end}}
+      {{if .Description}}<small>{{.Description}}</small>{{end}}
+    </label>
+    {{end}}
+  </div>
+  <div class="actions"><button type="submit" class="btn primary">保存选项</button></div>
+</form>
+{{end}}
+
+<form id="theme-install" method="post" action="/admin/theme/install" enctype="multipart/form-data" class="box">
+  <h2>安装主题包</h2>
+  <p class="muted">上传 zip，根目录需包含 <span class="mono">theme.toml</span> 和 <span class="mono">templates/*.html</span>。安装前会完整校验清单、模板、父主题和路径；同名主题会保留一份备份，校验失败不会覆盖现有文件。</p>
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div class="actions">
+    <input type="file" name="theme_zip" accept=".zip,application/zip" required>
+    <button type="submit" class="btn primary">安装</button>
+  </div>
+</form>
+
+<section class="theme-list">
+  <h2>已发现的主题</h2>
+  <div class="theme-grid">
+    {{range .Themes}}
+    <article class="theme-card box">
+      {{if .Screenshot}}<img class="theme-shot" src="/theme-assets/{{.Slug}}/{{.Screenshot}}" alt="{{.Name}} 截图" loading="lazy">{{end}}
+      <div class="theme-card-head">
+        <h3>{{if .Name}}{{.Name}}{{else}}{{.Slug}}{{end}}</h3>
+        {{if .Active}}<span class="status status-published">使用中</span>{{end}}
+      </div>
+      <p class="muted mono">v{{.Version}}{{if .Parent}} · 子主题：{{.Parent}}{{end}}</p>
+      {{if .Description}}<p class="muted">{{.Description}}</p>{{end}}
+      {{if .HasLua}}<p class="muted mono">theme.lua</p>{{end}}
+      {{if .Backup}}<p class="muted">保留一份上一版本，可回滚。</p>{{end}}
+      {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+      {{if or (not .Active) .Backup}}
+      <div class="actions">
+        {{if and (not .Active) (not .Error)}}
+        <form method="post" action="/admin/theme/preview">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="slug" value="{{.Slug}}">
+          <button type="submit" class="btn">预览</button>
+        </form>
+        <form method="post" action="/admin/theme/activate">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="slug" value="{{.Slug}}">
+          <button type="submit" class="btn">启用</button>
+        </form>
+        {{end}}
+        {{if .Backup}}
+        <form method="post" action="/admin/theme/rollback">
+          <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+          <input type="hidden" name="slug" value="{{.Slug}}">
+          <button type="submit" class="btn" data-confirm="回滚到上一版本？当前版本会保留为备份。">回滚</button>
+        </form>
+        {{end}}
+      </div>
+      {{end}}
+    </article>
+    {{end}}
+  </div>
+</section>
+
+<details class="box theme-help">
+  <summary>如何安装与配置主题</summary>
+  <ol>
+    <li>把主题目录放进站点根目录的 <span class="mono">themes/</span>，或直接上传 zip；目录名必须等于 <span class="mono">theme.toml</span> 里的 <span class="mono">slug</span>。</li>
+    <li>目录至少包含 <span class="mono">theme.toml</span> 和一个 <span class="mono">templates/*.html</span>；刷新本页即可发现。zip 可以是单层目录，也允许主题文件直接在压缩包根目录。</li>
+    <li>「预览」只对当前浏览器生效，1 小时后自动失效；不影响线上访客。</li>
+    <li>主题可选 <span class="mono">theme.lua</span> 注册过滤器、动作和短代码；默认关闭，需设置 <span class="mono">BLOG_LUA_ENABLED=true</span>。</li>
+    <li>启用后，本页上方会自动出现主题声明的选项表单；保存即写入 <span class="mono">theme_options</span>，切换主题不会丢。</li>
+    <li>导航与页脚在「菜单」里按 <span class="mono">标题 | 链接</span> 编辑，行首两个空格表示子菜单。</li>
+    <li>小工具在「小工具」里添加、排序、停用；主题用 <span class="mono">{{`{{widgetArea "sidebar"}}`}}</span> 或 <span class="mono">{{`{{range .Widgets.sidebar}}`}}</span> 渲染。</li>
+    <li>页面模板在主题的 <span class="mono">[page_templates]</span> 声明，编辑「页面」时可选。</li>
+  </ol>
+  <p class="muted">完整清单、模板层级、上下文和子主题规则见 <span class="mono">docs/themes.md</span>。清单或模板有错的主题会显示错误且无法启用，当前主题不受影响。</p>
+</details>
+{{end}}

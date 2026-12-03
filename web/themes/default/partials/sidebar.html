@@ -1,0 +1,14 @@
+{{if .Widgets}}
+{{with index .Widgets "sidebar"}}
+{{if .}}
+<aside class="widgets" aria-label="侧边栏">
+  {{range .}}
+  <section class="widget widget-{{.Type}}">
+    {{if .Title}}<h2>{{.Title}}</h2>{{end}}
+    {{.HTML}}
+  </section>
+  {{end}}
+</aside>
+{{end}}
+{{end}}
+{{end}}

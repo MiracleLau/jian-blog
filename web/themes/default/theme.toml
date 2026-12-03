@@ -1,0 +1,24 @@
+[theme]
+name = "简记"
+slug = "default"
+version = "0.1.0"
+author = "myblog"
+description = "安静、耐读的默认主题。纸、墨、留白、细线。"
+screenshot = ""
+requires = ">=0.1.0"
+
+[supports]
+featured_image = true
+excerpt = true
+toc = true
+reading_time = true
+page_templates = true
+dark_mode = true
+
+[menus]
+primary = "主导航"
+footer = "页脚导航"
+
+[widget_areas]
+sidebar = "侧边栏"
+footer = "页脚小组件"

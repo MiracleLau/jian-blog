@@ -1,0 +1,13 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Title}}{{.Title}} · {{.SiteTitle}}{{else}}{{.SiteTitle}}{{end}}</title>
+<meta name="description" content="{{.Description}}">
+{{if .Canonical}}<link rel="canonical" href="{{.Canonical}}">{{end}}
+<meta property="og:site_name" content="{{.SiteTitle}}">
+<meta property="og:title" content="{{if .Title}}{{.Title}}{{else}}{{.SiteTitle}}{{end}}">
+{{if .Description}}<meta property="og:description" content="{{.Description}}">{{end}}
+{{if .Canonical}}<meta property="og:url" content="{{.Canonical}}">{{end}}
+{{if .Post}}<meta property="og:type" content="article">{{else}}<meta property="og:type" content="website">{{end}}
+{{if .JSONLD}}<script type="application/ld+json" nonce="{{.Nonce}}">{{.JSONLD}}</script>{{end}}
+<link rel="alternate" type="application/rss+xml" title="{{.SiteTitle}}" href="/feed.xml">
+<link rel="stylesheet" href="{{asset "css/aurora.css"}}">

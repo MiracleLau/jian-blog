@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body style="--accent-base: {{themeOption "accent"}}">
+{{template "partials/header.html" .}}
+
+<main id="main" tabindex="-1" class="aurora-wrap">
+  <section class="aurora-hero">
+    <p class="aurora-kicker">搜索</p>
+    <h1>{{.Title}}</h1>
+    <form class="aurora-search" method="get" action="/search" role="search">
+      <input type="search" name="q" value="{{.Query}}" placeholder="搜索标题和正文" aria-label="搜索关键词">
+      <button type="submit">搜索</button>
+    </form>
+  </section>
+  <section class="aurora-posts layout-list">
+    {{range .Posts}}
+    <article class="aurora-card">
+      <p class="aurora-date">{{.Date}}</p>
+      <h2><a href="{{.Path}}">{{.Title}}</a></h2>
+      {{if .Summary}}<p class="aurora-summary">{{.Summary}}</p>{{end}}
+    </article>
+    {{end}}
+  </section>
+  {{if not .Posts}}
+  <p class="aurora-empty">{{if .Query}}没有找到与「{{.Query}}」匹配的内容。{{else}}输入关键词开始搜索。{{end}}</p>
+  {{end}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

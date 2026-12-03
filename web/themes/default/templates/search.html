@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<main class="wrap" id="main" tabindex="-1">
+  <section class="intro">
+    <p class="eyebrow">搜索</p>
+    <h1>{{.Title}}</h1>
+    <form class="search-form" method="get" action="/search" role="search">
+      <input type="search" name="q" value="{{.Query}}" placeholder="搜索标题和正文" aria-label="搜索关键词" autofocus>
+      <button type="submit">搜索</button>
+    </form>
+  </section>
+
+  {{template "partials/post-list.html" .}}
+
+  {{if not .Posts}}
+  <section class="empty">
+    {{if .Query}}<p>没有找到与「{{.Query}}」匹配的内容。</p>{{else}}<p>输入关键词开始搜索。</p>{{end}}
+    <p class="faint">可以试试更短的关键词。</p>
+  </section>
+  {{end}}
+{{template "partials/sidebar.html" .}}
+</main>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>
