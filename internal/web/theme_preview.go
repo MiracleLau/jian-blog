@@ -1,10 +1,12 @@
 package web
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"html"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -116,5 +118,41 @@ func (s *Server) handleThemePreview(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleThemePreviewStop(w http.ResponseWriter, r *http.Request) {
 	s.clearThemePreview(w)
-	http.Redirect(w, r, "/admin/theme?notice="+url.QueryEscape("已退出预览。"), http.StatusSeeOther)
+	back := r.FormValue("back")
+	if back == "" || !strings.HasPrefix(back, "/") || strings.HasPrefix(back, "//") || strings.Contains(back, "\\") {
+		back = "/admin/theme?notice=" + url.QueryEscape("已退出预览。")
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
+}
+
+// injectPreviewBar adds a fixed bar to every page rendered while a theme
+// preview is active, so the previewing browser always has a way out. The
+// preview cookie otherwise lasts an hour and is invisible on the site.
+func injectPreviewBar(body []byte, r *http.Request, slug string) []byte {
+	bar := `<div class="theme-preview-bar" role="status">` +
+		`<span>正在预览主题 <b>` + html.EscapeString(slug) + `</b>，仅当前浏览器可见。</span>` +
+		`<form method="post" action="/admin/theme/preview/stop">` +
+		`<input type="hidden" name="csrf_token" value="` + html.EscapeString(csrfToken(r)) + `">` +
+		`<input type="hidden" name="back" value="` + html.EscapeString(r.URL.RequestURI()) + `">` +
+		`<button type="submit">退出预览</button>` +
+		`</form>` +
+		`</div>` +
+		`<style>.theme-preview-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;` +
+		`display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;` +
+		`padding:10px 16px;background:#23262a;color:#fdfcf9;` +
+		`font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}` +
+		`.theme-preview-bar form{margin:0}` +
+		`.theme-preview-bar button{border:1px solid #fdfcf9;background:transparent;color:inherit;` +
+		`font:inherit;padding:4px 10px;border-radius:999px;cursor:pointer}` +
+		`.theme-preview-bar button:hover{background:#fdfcf9;color:#23262a}</style>`
+
+	lower := bytes.ToLower(body)
+	if idx := bytes.LastIndex(lower, []byte("</body>")); idx >= 0 {
+		out := make([]byte, 0, len(body)+len(bar))
+		out = append(out, body[:idx]...)
+		out = append(out, bar...)
+		out = append(out, body[idx:]...)
+		return out
+	}
+	return append(body, bar...)
 }

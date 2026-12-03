@@ -90,6 +90,9 @@ end)
 	if !strings.Contains(resp.Header.Get("X-Robots-Tag"), "noindex") {
 		t.Error("preview page missing noindex")
 	}
+	if !strings.Contains(body, "退出预览") || !strings.Contains(body, `action="/admin/theme/preview/stop"`) {
+		t.Error("preview page has no way to exit")
+	}
 	fresh := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	freshResp, err := fresh.Get(e.ts.URL + "/")
 	if err != nil {
@@ -116,9 +119,21 @@ end)
 		t.Errorf("shortcode not expanded: %s", body[:min(len(body), 2000)])
 	}
 
-	// Exit preview: a fresh browser keeps the active theme.
-	resp = e.request(t, http.MethodPost, "/admin/theme/preview/stop", e.form(t, nil))
+	// An off-site back target is ignored so the exit form cannot be an open redirect.
+	resp = e.request(t, http.MethodPost, "/admin/theme/preview/stop", e.form(t, map[string]string{"back": "//evil.example"}))
 	readBody(t, resp)
+	if loc := resp.Header.Get("Location"); strings.Contains(loc, "evil.example") {
+		t.Errorf("open redirect: %q", loc)
+	}
+
+	// Exit preview from the bar returns to the page being previewed.
+	resp = e.request(t, http.MethodPost, "/admin/theme/preview", e.form(t, map[string]string{"slug": "demo"}))
+	readBody(t, resp)
+	resp = e.request(t, http.MethodPost, "/admin/theme/preview/stop", e.form(t, map[string]string{"back": "/sc?a=1"}))
+	readBody(t, resp)
+	if loc := resp.Header.Get("Location"); loc != "/sc?a=1" {
+		t.Errorf("preview stop back = %q", loc)
+	}
 	resp = e.request(t, http.MethodGet, "/", nil)
 	if body = readBody(t, resp); strings.Contains(body, "demo-home") {
 		t.Error("preview still active after stop")

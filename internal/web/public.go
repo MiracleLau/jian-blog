@@ -216,9 +216,9 @@ func (s *Server) renderThemeCandidates(w http.ResponseWriter, r *http.Request, c
 		s.renderError(w, http.StatusInternalServerError, "主题不可用")
 		return
 	}
-	previewing := false
+	previewing := ""
 	if slug, ok := s.previewSlug(r); ok && slug == th.Slug {
-		previewing = true
+		previewing = slug
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	}
 	resolved := resolveTemplate(th, candidates)
@@ -278,8 +278,11 @@ func (s *Server) renderThemeCandidates(w http.ResponseWriter, r *http.Request, c
 			body = []byte(expanded)
 		}
 	}
+	if previewing != "" {
+		body = injectPreviewBar(body, r, previewing)
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if previewing {
+	if previewing != "" {
 		w.Header().Set("Cache-Control", "no-store")
 	} else {
 		w.Header().Set("Cache-Control", "no-cache")
