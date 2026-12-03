@@ -95,3 +95,150 @@
     });
   });
 })();
+
+(function () {
+  "use strict";
+
+  var form = document.getElementById("menu-form");
+  if (!form) return;
+
+  function rows(list) {
+    return Array.prototype.filter.call(list.children, function (el) {
+      return el.classList && el.classList.contains("menu-row");
+    });
+  }
+
+  function setDepth(row, depth) {
+    row.dataset.depth = String(depth);
+    row.style.setProperty("--depth", depth);
+    var input = row.querySelector('input[name$="_depth"]');
+    if (input) input.value = String(depth);
+  }
+
+  function sync(list) {
+    var previous = 0;
+    rows(list).forEach(function (row, index) {
+      var depth = parseInt(row.dataset.depth, 10) || 0;
+      var max = index === 0 ? 0 : previous + 1;
+      if (depth < 0) depth = 0;
+      if (depth > max) depth = max;
+      if (index === 0) depth = 0;
+      setDepth(row, depth);
+      previous = depth;
+    });
+    var empty = list.parentNode.querySelector(".menu-empty");
+    if (empty) empty.hidden = rows(list).length > 0;
+  }
+
+  function addRow(list) {
+    var key = list.dataset.menu;
+    var row = document.createElement("li");
+    row.className = "menu-row";
+    row.dataset.depth = "0";
+    row.style.setProperty("--depth", 0);
+    row.innerHTML =
+      '<button type="button" class="drag-handle" draggable="true" aria-label="拖动排序，或用上下方向键移动" title="拖动排序">⠿</button>' +
+      '<input type="text" name="' + key + '_title" placeholder="标题" aria-label="菜单标题" required>' +
+      '<input type="text" name="' + key + '_url" placeholder="/path 或 https://…" aria-label="菜单链接" required>' +
+      '<input type="hidden" name="' + key + '_depth" value="0">' +
+      '<div class="row-tools">' +
+      '<button type="button" data-indent="-1" aria-label="提升一级" title="提升一级">←</button>' +
+      '<button type="button" data-indent="1" aria-label="降为子菜单" title="降为子菜单">→</button>' +
+      '<button type="button" data-remove aria-label="删除这一项" title="删除">×</button>' +
+      "</div>";
+    list.appendChild(row);
+    sync(list);
+    row.querySelector('input[name$="_title"]').focus();
+  }
+
+  form.addEventListener("click", function (event) {
+    var add = event.target.closest("[data-add-menu]");
+    if (add) {
+      var target = form.querySelector('.menu-list[data-menu="' + add.getAttribute("data-add-menu") + '"]');
+      if (target) addRow(target);
+      return;
+    }
+    var row = event.target.closest(".menu-row");
+    if (!row) return;
+    var indent = event.target.closest("[data-indent]");
+    if (indent) {
+      var depth = parseInt(row.dataset.depth, 10) || 0;
+      row.dataset.depth = String(depth + parseInt(indent.getAttribute("data-indent"), 10));
+      sync(row.parentNode);
+      return;
+    }
+    if (event.target.closest("[data-remove]")) {
+      var list = row.parentNode;
+      row.remove();
+      sync(list);
+    }
+  });
+
+  var dragged = null;
+
+  form.querySelectorAll(".menu-list").forEach(function (list) {
+    list.addEventListener("dragstart", function (event) {
+      var handle = event.target.closest(".drag-handle");
+      if (!handle) {
+        event.preventDefault();
+        return;
+      }
+      dragged = handle.closest(".menu-row");
+      if (!dragged) {
+        event.preventDefault();
+        return;
+      }
+      dragged.classList.add("dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", "menu");
+    });
+
+    list.addEventListener("dragover", function (event) {
+      if (!dragged || dragged.parentNode !== list) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      var target = event.target.closest(".menu-row");
+      if (!target || target === dragged) return;
+      var rect = target.getBoundingClientRect();
+      var after = event.clientY > rect.top + rect.height / 2;
+      list.insertBefore(dragged, after ? target.nextSibling : target);
+    });
+
+    list.addEventListener("drop", function (event) {
+      event.preventDefault();
+    });
+
+    list.addEventListener("dragend", function () {
+      if (!dragged) return;
+      dragged.classList.remove("dragging");
+      dragged = null;
+      sync(list);
+    });
+
+    sync(list);
+  });
+
+  form.addEventListener("keydown", function (event) {
+    var handle = event.target.closest(".drag-handle");
+    if (!handle) return;
+    var row = handle.closest(".menu-row");
+    var list = row.parentNode;
+    if (event.key === "ArrowUp" && row.previousElementSibling) {
+      list.insertBefore(row, row.previousElementSibling);
+      sync(list);
+      event.preventDefault();
+      handle.focus();
+    } else if (event.key === "ArrowDown" && row.nextElementSibling) {
+      list.insertBefore(row, row.nextElementSibling.nextSibling);
+      sync(list);
+      event.preventDefault();
+      handle.focus();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      var depth = parseInt(row.dataset.depth, 10) || 0;
+      row.dataset.depth = String(depth + (event.key === "ArrowRight" ? 1 : -1));
+      sync(list);
+      event.preventDefault();
+      handle.focus();
+    }
+  });
+})();

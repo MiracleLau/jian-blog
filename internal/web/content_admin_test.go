@@ -458,10 +458,20 @@ func TestMenusAdminAndPublicNav(t *testing.T) {
 		t.Fatalf("create page = %d", resp.StatusCode)
 	}
 
-	resp = e.request(t, http.MethodPost, "/admin/menus", e.form(t, map[string]string{
-		"primary": "首页 | /\n关于 | /about\n外部 | https://example.com",
-		"footer":  "隐私 | /privacy",
-	}))
+	menus := e.form(t, nil)
+	menus.Add("primary_title", "首页")
+	menus.Add("primary_url", "/")
+	menus.Add("primary_depth", "0")
+	menus.Add("primary_title", "关于")
+	menus.Add("primary_url", "/about")
+	menus.Add("primary_depth", "0")
+	menus.Add("primary_title", "外部")
+	menus.Add("primary_url", "https://example.com")
+	menus.Add("primary_depth", "1")
+	menus.Add("footer_title", "隐私")
+	menus.Add("footer_url", "/privacy")
+	menus.Add("footer_depth", "0")
+	resp = e.request(t, http.MethodPost, "/admin/menus", menus)
 	readBody(t, resp)
 	if resp.StatusCode != http.StatusSeeOther {
 		t.Fatalf("save menus = %d", resp.StatusCode)
@@ -478,16 +488,31 @@ func TestMenusAdminAndPublicNav(t *testing.T) {
 
 	resp = e.request(t, http.MethodGet, "/admin/menus", nil)
 	body = readBody(t, resp)
-	if !strings.Contains(body, "关于 | /about") || !strings.Contains(body, "隐私 | /privacy") {
+	if !strings.Contains(body, `name="primary_title" value="关于"`) || !strings.Contains(body, `name="footer_url" value="/privacy"`) {
 		t.Error("menu editor did not load saved items")
 	}
+	if !strings.Contains(body, `name="primary_depth" value="1"`) {
+		t.Error("menu editor lost the child depth")
+	}
 
-	resp = e.request(t, http.MethodPost, "/admin/menus", e.form(t, map[string]string{
-		"primary": "坏 | javascript:alert(1)",
-	}))
+	unsafe := e.form(t, nil)
+	unsafe.Add("primary_title", "坏")
+	unsafe.Add("primary_url", "javascript:alert(1)")
+	unsafe.Add("primary_depth", "0")
+	resp = e.request(t, http.MethodPost, "/admin/menus", unsafe)
 	readBody(t, resp)
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("unsafe menu link = %d, want 400", resp.StatusCode)
+	}
+
+	partial := e.form(t, nil)
+	partial.Add("primary_title", "只有标题")
+	partial.Add("primary_url", "")
+	partial.Add("primary_depth", "0")
+	resp = e.request(t, http.MethodPost, "/admin/menus", partial)
+	body = readBody(t, resp)
+	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(body, "同时填写标题和链接") {
+		t.Errorf("partial menu row = %d", resp.StatusCode)
 	}
 }
 

@@ -2,28 +2,60 @@
 <div class="page-head">
   <div>
     <h2>菜单</h2>
-    <p>每行一项，写成 <span class="mono">标题 | 链接</span>。行首缩进两个空格表示子菜单。</p>
+    <p>拖动左侧手柄排序；→ 降为子菜单，← 提升一级；保存后生效。</p>
   </div>
 </div>
 
-<form method="post" action="/admin/menus" class="menu-form">
+<form method="post" action="/admin/menus" class="menu-form" id="menu-form">
   <input type="hidden" name="csrf_token" value="{{.CSRF}}">
 
   <div class="menu-grid">
     <section class="box">
-      <h2>主导航</h2>
-      <label class="field">
-        <span>显示在站点顶部</span>
-        <textarea name="primary" rows="10" class="mono" placeholder="首页 | /&#10;关于 | /about">{{.PrimaryText}}</textarea>
-      </label>
+      <div class="menu-head">
+        <h2>主导航</h2>
+        <button type="button" class="btn small" data-add-menu="primary">添加菜单项</button>
+      </div>
+      <p class="muted">显示在站点顶部。</p>
+      <ul class="menu-list" data-menu="primary">
+        {{range .Primary}}
+        <li class="menu-row" data-depth="{{.Depth}}" style="--depth:{{.Depth}}">
+          <button type="button" class="drag-handle" draggable="true" aria-label="拖动排序，或用上下方向键移动" title="拖动排序">⠿</button>
+          <input type="text" name="primary_title" value="{{.Title}}" placeholder="标题" aria-label="菜单标题" required>
+          <input type="text" name="primary_url" value="{{.URL}}" placeholder="/path 或 https://…" aria-label="菜单链接" required>
+          <input type="hidden" name="primary_depth" value="{{.Depth}}">
+          <div class="row-tools">
+            <button type="button" data-indent="-1" aria-label="提升一级" title="提升一级">←</button>
+            <button type="button" data-indent="1" aria-label="降为子菜单" title="降为子菜单">→</button>
+            <button type="button" data-remove aria-label="删除这一项" title="删除">×</button>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+      <p class="menu-empty muted"{{if .Primary}} hidden{{end}}>还没有菜单项，点「添加菜单项」开始。</p>
     </section>
 
     <section class="box">
-      <h2>页脚</h2>
-      <label class="field">
-        <span>显示在页面底部，可留空</span>
-        <textarea name="footer" rows="10" class="mono" placeholder="隐私 | /privacy">{{.FooterText}}</textarea>
-      </label>
+      <div class="menu-head">
+        <h2>页脚</h2>
+        <button type="button" class="btn small" data-add-menu="footer">添加菜单项</button>
+      </div>
+      <p class="muted">显示在页面底部，可留空。</p>
+      <ul class="menu-list" data-menu="footer">
+        {{range .Footer}}
+        <li class="menu-row" data-depth="{{.Depth}}" style="--depth:{{.Depth}}">
+          <button type="button" class="drag-handle" draggable="true" aria-label="拖动排序，或用上下方向键移动" title="拖动排序">⠿</button>
+          <input type="text" name="footer_title" value="{{.Title}}" placeholder="标题" aria-label="菜单标题" required>
+          <input type="text" name="footer_url" value="{{.URL}}" placeholder="/path 或 https://…" aria-label="菜单链接" required>
+          <input type="hidden" name="footer_depth" value="{{.Depth}}">
+          <div class="row-tools">
+            <button type="button" data-indent="-1" aria-label="提升一级" title="提升一级">←</button>
+            <button type="button" data-indent="1" aria-label="降为子菜单" title="降为子菜单">→</button>
+            <button type="button" data-remove aria-label="删除这一项" title="删除">×</button>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+      <p class="menu-empty muted"{{if .Footer}} hidden{{end}}>还没有菜单项，点「添加菜单项」开始。</p>
     </section>
   </div>
 
