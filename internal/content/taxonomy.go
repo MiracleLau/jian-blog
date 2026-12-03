@@ -86,6 +86,15 @@ func (s *Store) CategoryBySlug(ctx context.Context, slug string) (*model.Categor
 	return &category, nil
 }
 
+// CategoryByID loads one category by primary key.
+func (s *Store) CategoryByID(ctx context.Context, id uint) (*model.Category, error) {
+	var category model.Category
+	if err := s.db.WithContext(ctx).First(&category, id).Error; err != nil {
+		return nil, notFound(err)
+	}
+	return &category, nil
+}
+
 func (s *Store) TagBySlug(ctx context.Context, slug string) (*model.Tag, error) {
 	var tag model.Tag
 	if err := s.db.WithContext(ctx).Where("slug = ?", slug).First(&tag).Error; err != nil {

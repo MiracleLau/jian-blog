@@ -22,6 +22,9 @@ type contentsPage struct {
 	adminPage
 	Items      []model.Content
 	Total      int64
+	TotalAll   int64
+	Published  int64
+	Drafts     int64
 	Page       int
 	TotalPages int
 	Query      string
@@ -84,10 +87,8 @@ type contentForm struct {
 }
 
 func (s *Server) handleContents(w http.ResponseWriter, r *http.Request) {
-	kind := r.URL.Query().Get("kind")
-	if kind != model.KindPost && kind != model.KindPage {
-		kind = ""
-	}
+	// 页面功能暂时下线，后台只管理文章。
+	kind := model.KindPost
 	status := r.URL.Query().Get("status")
 	switch status {
 	case model.StatusDraft, model.StatusPublished, model.StatusScheduled:
@@ -115,7 +116,7 @@ func (s *Server) handleContents(w http.ResponseWriter, r *http.Request) {
 		totalPages = 1
 	}
 	page := contentsPage{
-		adminPage:  s.adminPage(r, "内容", "contents"),
+		adminPage:  s.adminPage(r, "文章", "contents"),
 		Items:      result.Items,
 		Total:      result.Total,
 		Page:       result.Page,
@@ -124,6 +125,19 @@ func (s *Server) handleContents(w http.ResponseWriter, r *http.Request) {
 		Status:     status,
 		Kind:       kind,
 	}
+	count := func(filterStatus string) int64 {
+		counted, countErr := s.content.List(r.Context(), contentstore.ListFilter{
+			Kind: kind, Status: filterStatus, Page: 1, PerPage: 1,
+		})
+		if countErr != nil {
+			s.log.Error("count contents", "error", countErr, "status", filterStatus)
+			return 0
+		}
+		return counted.Total
+	}
+	page.TotalAll = count("")
+	page.Published = count(model.StatusPublished)
+	page.Drafts = count(model.StatusDraft)
 	page.Notice = strings.TrimSpace(r.URL.Query().Get("notice"))
 	if result.Page > 1 {
 		page.PrevURL = contentsURL(kind, status, page.Query, result.Page-1)
@@ -155,10 +169,8 @@ func contentsURL(kind, status, query string, page int) string {
 }
 
 func (s *Server) handleContentNew(w http.ResponseWriter, r *http.Request) {
-	kind := r.URL.Query().Get("kind")
-	if kind != model.KindPage {
-		kind = model.KindPost
-	}
+	// 页面功能暂时下线：新建内容一律是文章。
+	kind := model.KindPost
 	page := editorPage{
 		adminPage:  s.adminPage(r, "新建"+kindText(kind), "contents"),
 		IsNew:      true,
@@ -551,7 +563,7 @@ func (s *Server) editorPageFromForm(r *http.Request, form contentForm, isNew boo
 		id := form.CategoryID
 		selected = &id
 	}
-	return editorPage{
+	page := editorPage{
 		adminPage:    s.adminPage(r, title, "contents"),
 		IsNew:        isNew,
 		Kind:         form.Kind,
@@ -573,6 +585,7 @@ func (s *Server) editorPageFromForm(r *http.Request, form contentForm, isNew boo
 		Template:     form.Template,
 		Version:      form.Version,
 	}
+	return page
 }
 
 func (s *Server) pageTemplateOptions() []templateOption {

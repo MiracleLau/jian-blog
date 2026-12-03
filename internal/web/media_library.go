@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -16,6 +17,7 @@ type mediaPage struct {
 	adminPage
 	Items      []model.Media
 	Total      int64
+	Orphans    int
 	Page       int
 	TotalPages int
 	PrevURL    string
@@ -38,10 +40,15 @@ func (s *Server) handleMediaLibrary(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/media?page="+strconv.Itoa(totalPages), http.StatusSeeOther)
 		return
 	}
+	orphans, err := s.media.Orphans(r.Context())
+	if err != nil {
+		s.log.Error("scan orphan media", "error", err)
+	}
 	page := mediaPage{
-		adminPage:  s.adminPage(r, "媒体", "media"),
+		adminPage:  s.adminPage(r, "素材", "media"),
 		Items:      items,
 		Total:      total,
+		Orphans:    len(orphans),
 		Page:       pageNo,
 		TotalPages: totalPages,
 	}
@@ -65,13 +72,25 @@ func (s *Server) handleMediaDelete(w http.ResponseWriter, r *http.Request) {
 	if err := s.media.Delete(r.Context(), uint(id)); err != nil {
 		switch {
 		case errors.Is(err, media.ErrInUse):
-			notice = "这个文件仍被内容、主题选项或小工具引用，未删除。"
+			notice = "这个文件仍被文章、修订或主题引用，未删除。"
 		case errors.Is(err, media.ErrNotFound):
 			notice = "文件不存在或已删除。"
 		default:
 			s.log.Error("delete media", "error", err, "id", id)
 			notice = "删除失败，请稍后重试。"
 		}
+	}
+	http.Redirect(w, r, "/admin/media?notice="+url.QueryEscape(notice), http.StatusSeeOther)
+}
+
+func (s *Server) handleMediaOrphansDelete(w http.ResponseWriter, r *http.Request) {
+	notice := "没有需要清理的文件。"
+	deleted, err := s.media.DeleteOrphans(r.Context())
+	if err != nil {
+		s.log.Error("delete orphan media", "error", err, "deleted", deleted)
+		notice = fmt.Sprintf("清理了 %d 个文件后出错，其余请重试。", deleted)
+	} else if deleted > 0 {
+		notice = fmt.Sprintf("已清理 %d 个无主文件。", deleted)
 	}
 	http.Redirect(w, r, "/admin/media?notice="+url.QueryEscape(notice), http.StatusSeeOther)
 }

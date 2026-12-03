@@ -7,6 +7,7 @@
   if (!url) return;
 
   var state = document.getElementById("autosave-state");
+  if (state) state.textContent = "自动保存已开启";
   var versionInput = form.querySelector('input[name="version"]');
   var titleInput = form.querySelector('input[name="title"]');
   var markdown = document.getElementById("markdown");

@@ -1,4 +1,11 @@
 {{define "content"}}
+<div class="page-head">
+  <div>
+    <h2>分类</h2>
+    <p>按主题整理文章，层级最多两级。</p>
+  </div>
+</div>
+
 <form method="post" action="{{if .Editing}}/admin/categories/{{.Form.ID}}{{else}}/admin/categories{{end}}" class="box">
   <input type="hidden" name="csrf_token" value="{{.CSRF}}">
   <h2>{{if .Editing}}编辑分类{{else}}新建分类{{end}}</h2>
@@ -47,10 +54,10 @@
           <td class="muted">{{.PostCount}}</td>
           <td class="muted">{{if .ParentName}}{{.ParentName}}{{else}}—{{end}}</td>
           <td class="cell-actions">
-            <a class="btn" href="/admin/categories?edit={{.ID}}">编辑</a>
+            <a class="btn small" href="/admin/categories?edit={{.ID}}">编辑</a>
             <form method="post" action="/admin/categories/{{.ID}}/delete" class="inline-form">
               <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
-              <button type="submit" class="btn danger" data-confirm="删除分类？文章和子分类会移到上一级。">删除</button>
+              <button type="submit" class="btn small danger" data-confirm="删除分类？文章和子分类会移到上一级。">删除</button>
             </form>
           </td>
         </tr>

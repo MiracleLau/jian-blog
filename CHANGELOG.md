@@ -28,7 +28,7 @@
 - argon2id、数据库会话、登录限流、CSRF、CSP nonce、上传类型/大小校验。
 - 签名预览链接（1 小时过期、noindex）。
 - 备份 zip 下载、`blog restore`、Markdown 导出。
-- 媒体库删除（被引用时拒绝）与分页。
+- 媒体库上传、删除（被引用时拒绝）、无主文件清理与分页。
 - Docker（nonroot）、systemd、Caddy/Nginx、备份 cron 示例。
 - 可访问性：跳过链接、当前导航、编辑器可访问名称、AA 对比度；axe 审计两套主题浅/深色与后台主要页面无 critical/serious 违规。
 - 1,000 篇种子下公开页本地最大约 2ms，单请求查询数 ≤ 10。

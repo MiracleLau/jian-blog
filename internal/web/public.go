@@ -52,11 +52,26 @@ type themeNavItem struct {
 }
 
 type themePost struct {
-	Title   string
-	Path    string
-	Summary string
-	Date    string
-	Kind    string
+	Title       string
+	Path        string
+	Summary     string
+	Date        string
+	Kind        string
+	ReadingTime int
+	Category    *themeTaxonomy
+	Tags        []themeTaxonomy
+	TOC         []themeTOCItem
+}
+
+type themeTaxonomy struct {
+	Name string
+	Slug string
+}
+
+type themeTOCItem struct {
+	Level int
+	ID    string
+	Text  string
 }
 
 func (s *Server) siteTitle(r *http.Request) string {
@@ -164,6 +179,18 @@ func (s *Server) renderContent(w http.ResponseWriter, r *http.Request, item *mod
 	// The generated excerpt is for lists; the article body follows it here.
 	if strings.TrimSpace(item.Summary) == "" {
 		post.Summary = ""
+	}
+	post.ReadingTime = readingMinutes(item.Text)
+	post.TOC = parseTOC(item.TOCJSON)
+	if item.CategoryID != nil {
+		if category, err := s.content.CategoryByID(r.Context(), *item.CategoryID); err == nil {
+			post.Category = &themeTaxonomy{Name: category.Name, Slug: category.Slug}
+		}
+	}
+	if tags, err := s.content.TagsFor(r.Context(), item.ID); err == nil {
+		for _, tag := range tags {
+			post.Tags = append(post.Tags, themeTaxonomy{Name: tag.Name, Slug: tag.Slug})
+		}
 	}
 	data := publicData{
 		SiteTitle:   s.siteTitle(r),
@@ -364,6 +391,42 @@ func excerpt(text string, limit int) string {
 	return string(runes[:limit]) + "…"
 }
 
+// readingMinutes estimates reading time at roughly 300 runes per minute.
+func readingMinutes(text string) int {
+	runes := len([]rune(strings.TrimSpace(text)))
+	if runes == 0 {
+		return 0
+	}
+	minutes := (runes + 299) / 300
+	if minutes < 1 {
+		minutes = 1
+	}
+	return minutes
+}
+
+// parseTOC turns the stored TOC JSON into theme items; malformed data is ignored.
+func parseTOC(raw string) []themeTOCItem {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	var stored []struct {
+		Level int    `json:"level"`
+		ID    string `json:"id"`
+		Text  string `json:"text"`
+	}
+	if err := json.Unmarshal([]byte(raw), &stored); err != nil {
+		return nil
+	}
+	items := make([]themeTOCItem, 0, len(stored))
+	for _, item := range stored {
+		if item.ID == "" || item.Text == "" {
+			continue
+		}
+		items = append(items, themeTOCItem{Level: item.Level, ID: item.ID, Text: item.Text})
+	}
+	return items
+}
+
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
@@ -425,6 +488,7 @@ func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
 			Title:     "404",
 			Year:      time.Now().Year(),
 			Version:   version.Version,
+			Nonce:     nonceFromContext(r.Context()),
 		}
 		body, err := th.Render("404", data)
 		if err == nil {

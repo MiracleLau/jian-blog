@@ -139,7 +139,7 @@ type ThemeData struct {
     NextURL     string
     Query       string         // 搜索关键词
     JSONLD      template.JS    // 文章结构化数据
-    Nonce       string         // CSP nonce，供内联 JSON-LD 使用
+    Nonce       string         // CSP nonce，供内联脚本/JSON-LD 使用
     Options     map[string]any // 主题选项
     Widgets     map[string][]Widget
 }
@@ -149,13 +149,30 @@ type ThemeData struct {
 
 ```go
 type Post struct {
-    Title   string
-    Path    string
-    Summary string
-    Date    string // 2006-01-02
-    Kind    string // post / page
+    Title       string
+    Path        string
+    Summary     string
+    Date        string // 2006-01-02
+    Kind        string // post / page
+    ReadingTime int    // 预计阅读分钟数，0 表示未知
+    Category    *TaxItem
+    Tags        []TaxItem
+    TOC         []TOCItem // 正文 h2–h4 标题
+}
+
+type TaxItem struct {
+    Name string
+    Slug string
+}
+
+type TOCItem struct {
+    Level int    // 2–4
+    ID    string // 标题锚点
+    Text  string
 }
 ```
+
+`Post.TOC`、`Category`、`Tags` 只在文章/页面详情页填充，列表页为空。
 
 `NavItem`：
 

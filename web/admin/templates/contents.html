@@ -1,18 +1,22 @@
 {{define "content"}}
-<div class="page-actions">
-  <p class="muted">共 {{.Total}} 条内容{{if .Kind}} · {{kindText .Kind}}{{end}}</p>
+<div class="page-head">
+  <div>
+    <h2>文章</h2>
+    <p>共 {{.TotalAll}} 篇文章{{if ne .Total .TotalAll}} · 当前筛选 {{.Total}} 条{{end}}</p>
+  </div>
   <div class="actions">
-    <a class="btn" href="/admin/contents/new?kind=post">新建文章</a>
-    <a class="btn" href="/admin/contents/new?kind=page">新建页面</a>
+    <a class="btn primary" href="/admin/contents/new">写文章</a>
   </div>
 </div>
 
+<div class="stats">
+  <div class="stat"><span>全部</span><strong>{{.TotalAll}}</strong><em>文章</em></div>
+  <div class="stat"><span>已发布</span><strong>{{.Published}}</strong><em>对外可见</em></div>
+  <div class="stat"><span>草稿</span><strong>{{.Drafts}}</strong><em>尚未发布</em></div>
+  <div class="stat"><span>当前页</span><strong>{{.Page}}</strong><em>/ {{.TotalPages}}</em></div>
+</div>
+
 <form method="get" action="/admin/contents" class="filters">
-  <select name="kind" aria-label="类型">
-    <option value="">全部类型</option>
-    <option value="post" {{if eq .Kind "post"}}selected{{end}}>文章</option>
-    <option value="page" {{if eq .Kind "page"}}selected{{end}}>页面</option>
-  </select>
   <select name="status" aria-label="状态">
     <option value="">全部状态</option>
     <option value="draft" {{if eq .Status "draft"}}selected{{end}}>草稿</option>
@@ -29,18 +33,17 @@
   <div class="table-wrap">
     <table class="list-table">
       <thead>
-        <tr><th class="cell-check"><span class="sr-only">选择</span></th><th>标题</th><th>路径</th><th>类型</th><th>状态</th><th>更新</th><th><span class="sr-only">操作</span></th></tr>
+        <tr><th class="cell-check"><span class="sr-only">选择</span></th><th>标题</th><th>状态</th><th>路径</th><th>更新</th><th><span class="sr-only">操作</span></th></tr>
       </thead>
       <tbody>
         {{range .Items}}
         <tr>
           <td class="cell-check"><input type="checkbox" name="ids" value="{{.ID}}" aria-label="选择 {{.Title}}"></td>
           <td class="cell-title"><a href="/admin/contents/{{.ID}}/edit">{{.Title}}</a>{{if .Pinned}} <span class="pin">置顶</span>{{end}}</td>
-          <td class="mono cell-path">{{.Path}}</td>
-          <td class="muted">{{kindText .Kind}}</td>
           <td><span class="status status-{{.Status}}">{{statusText .Status}}</span></td>
+          <td class="cell-path">{{.Path}}</td>
           <td class="muted">{{shortDate .UpdatedAt}}</td>
-          <td class="cell-actions"><a href="/admin/contents/{{.ID}}/edit">编辑</a></td>
+          <td class="cell-actions"><a href="/admin/contents/{{.ID}}/edit" class="row-act">编辑</a></td>
         </tr>
         {{end}}
       </tbody>
@@ -59,14 +62,14 @@
 
 <nav class="pager" aria-label="分页">
   <span class="muted">第 {{.Page}} / {{.TotalPages}} 页</span>
-  {{if .PrevURL}}<a class="btn" href="{{.PrevURL}}">上一页</a>{{end}}
-  {{if .NextURL}}<a class="btn" href="{{.NextURL}}">下一页</a>{{end}}
+  {{if .PrevURL}}<a class="btn small" href="{{.PrevURL}}">上一页</a>{{end}}
+  {{if .NextURL}}<a class="btn small" href="{{.NextURL}}">下一页</a>{{end}}
 </nav>
 {{else}}
 <div class="box empty">
-  <h2>还没有内容</h2>
-  <p class="muted">从一篇文章开始。</p>
-  <a class="btn primary" href="/admin/contents/new?kind=post">新建文章</a>
+  <h2>还没有文章</h2>
+  <p class="muted">从第一篇开始。</p>
+  <a class="btn primary" href="/admin/contents/new">新建文章</a>
 </div>
 {{end}}
 {{end}}

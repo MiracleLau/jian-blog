@@ -1,27 +1,41 @@
 {{define "content"}}
+<div class="page-head">
+  <div>
+    <h2>仪表盘</h2>
+    <p>{{.SiteTitle}} · 内容保存在本地 SQLite，单二进制运行。</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="/admin/contents/new?kind=post">写文章</a>
+    <a class="btn" href="/" target="_blank" rel="noopener">查看站点</a>
+  </div>
+</div>
+
 <section class="grid">
   <div class="box">
     <h2>站点</h2>
     <p class="big">{{.SiteTitle}}</p>
-    <p class="muted">数据保存在本地 SQLite，单二进制运行。</p>
+    <p class="muted">一个安静的角落，用来写点东西。</p>
   </div>
   <div class="box">
     <h2>主题</h2>
-    <p class="big">{{.ThemeName}} <span class="muted">{{.ThemeVersion}}</span></p>
-    <p class="muted">当前使用内置默认主题「简记」。</p>
-    <form method="post" action="/admin/theme/reload" class="inline-form">
-      <input type="hidden" name="csrf_token" value="{{.CSRF}}">
-      <button type="submit" class="btn">重新解析模板</button>
-    </form>
+    <p class="big">{{.ThemeName}} <span class="muted mono">{{.ThemeVersion}}</span></p>
+    <p class="muted">主题是磁盘上的模板包，可随时替换。</p>
+    <div class="actions inline-form">
+      <a class="btn small" href="/admin/theme">管理主题</a>
+      <form method="post" action="/admin/theme/reload">
+        <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+        <button type="submit" class="btn small">重新解析模板</button>
+      </form>
+    </div>
   </div>
 </section>
 
 <section class="box">
   <h2>下一步</h2>
   <ol class="steps">
-    <li><strong>P0 已完成</strong>：启动、迁移、登录、CSRF、主题骨架。</li>
-    <li>文章/页面使用 Markdown 编辑，默认即时渲染（Vditor IR）。</li>
-    <li>P2 将加入主题选项、菜单、小工具与子主题。</li>
+    <li><strong>写</strong>：文章与页面使用 Markdown 即时渲染，边写边看排版。</li>
+    <li><strong>排</strong>：在「分类」和「菜单」里整理栏目，在「素材」里管理图片。</li>
+    <li><strong>配</strong>：主题选项、小工具与子主题都在后台完成。</li>
   </ol>
 </section>
 

@@ -9,10 +9,18 @@
 <main class="wrap reading" id="main" tabindex="-1">
   <article>
     <header class="post-head">
-      <p class="eyebrow">文章</p>
+      <p class="crumb">
+        {{with .Post.Category}}<a href="/category/{{.Slug}}">{{.Name}}</a>{{else}}文章{{end}}
+        {{with .Post.Tags}}{{with index . 0}}<span>/</span><a href="/tag/{{.Slug}}">{{.Name}}</a>{{end}}{{end}}
+      </p>
       <h1>{{.Post.Title}}</h1>
-      {{if .Post.Date}}<p class="post-meta">{{.Post.Date}}</p>{{end}}
-      {{if .Post.Summary}}<p class="post-lead">{{.Post.Summary}}</p>{{end}}
+      {{if .Post.Summary}}<p class="dek">{{.Post.Summary}}</p>{{end}}
+      <div class="meta">
+        <span class="avatar" aria-hidden="true">{{printf "%.1s" .SiteTitle}}</span>
+        <span>{{.SiteTitle}}</span>
+        {{if .Post.Date}}<i>·</i><time>{{.Post.Date}}</time>{{end}}
+        {{if .Post.ReadingTime}}<i>·</i><span>{{.Post.ReadingTime}} 分钟阅读</span>{{end}}
+      </div>
     </header>
     <div class="prose">
       {{.Content}}

@@ -1,18 +1,20 @@
 {{define "content"}}
+<div class="page-head">
+  <div>
+    <h2>菜单</h2>
+    <p>每行一项，写成 <span class="mono">标题 | 链接</span>。行首缩进两个空格表示子菜单。</p>
+  </div>
+</div>
+
 <form method="post" action="/admin/menus" class="menu-form">
   <input type="hidden" name="csrf_token" value="{{.CSRF}}">
-
-  <div class="page-actions">
-    <p class="muted">每行一项，写成 <span class="mono">标题 | 链接</span>。行首缩进两个空格表示子菜单。链接可以是 <span class="mono">/about</span> 或完整 https 地址。</p>
-    <div class="actions"><button type="submit" class="btn primary">保存菜单</button></div>
-  </div>
 
   <div class="menu-grid">
     <section class="box">
       <h2>主导航</h2>
       <label class="field">
         <span>显示在站点顶部</span>
-        <textarea name="primary" rows="8" class="mono" placeholder="首页 | /&#10;关于 | /about">{{.PrimaryText}}</textarea>
+        <textarea name="primary" rows="10" class="mono" placeholder="首页 | /&#10;关于 | /about">{{.PrimaryText}}</textarea>
       </label>
     </section>
 
@@ -20,9 +22,13 @@
       <h2>页脚</h2>
       <label class="field">
         <span>显示在页面底部，可留空</span>
-        <textarea name="footer" rows="8" class="mono" placeholder="隐私 | /privacy">{{.FooterText}}</textarea>
+        <textarea name="footer" rows="10" class="mono" placeholder="隐私 | /privacy">{{.FooterText}}</textarea>
       </label>
     </section>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="btn primary">保存菜单</button>
   </div>
 </form>
 {{end}}

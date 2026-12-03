@@ -35,7 +35,7 @@ func TestMarkdownContentLifecycle(t *testing.T) {
 
 	resp := e.request(t, http.MethodGet, "/admin/contents", nil)
 	body := readBody(t, resp)
-	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "还没有内容") {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "还没有文章") {
 		t.Fatalf("empty list = %d", resp.StatusCode)
 	}
 

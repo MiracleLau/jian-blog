@@ -140,3 +140,72 @@ func TestListPagination(t *testing.T) {
 		t.Errorf("last page = %d", len(items))
 	}
 }
+
+func TestOrphansAndDeleteOrphans(t *testing.T) {
+	gdb := testutil.DB(t)
+	dir := t.TempDir()
+	store := media.New(gdb, dir)
+	ctx := context.Background()
+
+	used, err := store.Save(ctx, pngBytes(t, 200, 100), "used.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	optioned, err := store.Save(ctx, pngBytes(t, 240, 100), "option.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	orphan, err := store.Save(ctx, pngBytes(t, 280, 100), "orphan.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	revised, err := store.Save(ctx, pngBytes(t, 300, 100), "revised.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	author := model.User{Username: "orphan-admin", PasswordHash: "x"}
+	if err := gdb.Create(&author).Error; err != nil {
+		t.Fatal(err)
+	}
+	content := model.Content{
+		Kind: model.KindPost, Title: "引用", Path: "/orphan-ref",
+		Format: model.FormatMarkdown, Markdown: "![图](" + used.Path + ")",
+		Status: model.StatusDraft, AuthorID: author.ID,
+	}
+	if err := gdb.Create(&content).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := gdb.Create(&model.Revision{
+		ContentID: content.ID, Format: model.FormatMarkdown,
+		Markdown: "![旧图](" + revised.Path + ")", CreatedAt: time.Now().UTC(),
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := gdb.Table("theme_options").Create(map[string]any{
+		"theme": "default", "key": "logo", "value": optioned.Path, "updated_at": time.Now().UTC(),
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	items, err := store.Orphans(ctx)
+	if err != nil {
+		t.Fatalf("orphans: %v", err)
+	}
+	if len(items) != 1 || items[0].ID != orphan.ID {
+		t.Fatalf("orphans = %+v", items)
+	}
+
+	deleted, err := store.DeleteOrphans(ctx)
+	if err != nil || deleted != 1 {
+		t.Fatalf("delete orphans = %d, %v", deleted, err)
+	}
+	var count int64
+	gdb.Model(&model.Media{}).Count(&count)
+	if count != 3 {
+		t.Errorf("remaining = %d", count)
+	}
+	file := filepath.Join(dir, filepath.FromSlash(orphan.Path[len("/uploads/"):]))
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Error("orphan file still exists")
+	}
+}

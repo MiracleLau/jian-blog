@@ -1,14 +1,32 @@
-{{if .Widgets}}
-{{with index .Widgets "sidebar"}}
-{{if .}}
-<aside class="widgets" aria-label="侧边栏">
+{{$show := false}}
+{{with .Post}}{{if .TOC}}{{$show = true}}{{end}}{{end}}
+{{with .Post}}{{if .Tags}}{{$show = true}}{{end}}{{end}}
+{{if .Widgets}}{{with index .Widgets "sidebar"}}{{$show = true}}{{end}}{{end}}
+{{if $show}}
+<aside class="side" aria-label="侧边栏">
+  {{with .Post}}{{if .TOC}}
+  <div class="side-block">
+    <span class="side-label">目录</span>
+    <ol class="toc">
+      {{range .TOC}}<li class="toc-level-{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>{{end}}
+    </ol>
+  </div>
+  {{end}}{{end}}
+
+  {{if .Widgets}}{{with index .Widgets "sidebar"}}{{if .}}
   {{range .}}
-  <section class="widget widget-{{.Type}}">
-    {{if .Title}}<h2>{{.Title}}</h2>{{end}}
-    {{.HTML}}
-  </section>
+  <div class="side-block">
+    <span class="side-label">{{if .Title}}{{.Title}}{{else}}{{.Type}}{{end}}</span>
+    <div class="widget widget-{{.Type}}">{{.HTML}}</div>
+  </div>
   {{end}}
+  {{end}}{{end}}{{end}}
+
+  {{with .Post}}{{if .Tags}}
+  <div class="side-block">
+    <span class="side-label">标签</span>
+    <div class="chips">{{range .Tags}}<a href="/tag/{{.Slug}}">{{.Name}}</a>{{end}}</div>
+  </div>
+  {{end}}{{end}}
 </aside>
-{{end}}
-{{end}}
 {{end}}

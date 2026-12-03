@@ -16,7 +16,7 @@ type adminPage struct {
 	Active       string
 	User         *model.User
 	CSRF         string
-	Version      string
+	BuildVersion string
 	Error        string
 	Notice       string
 	ThemeName    string

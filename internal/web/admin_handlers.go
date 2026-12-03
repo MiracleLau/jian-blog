@@ -16,11 +16,11 @@ import (
 func (s *Server) adminPage(r *http.Request, title, active string) adminPage {
 	user, _, _ := auth.FromContext(r.Context())
 	return adminPage{
-		Title:   title,
-		Active:  active,
-		User:    user,
-		CSRF:    csrfToken(r),
-		Version: version.Version,
+		Title:        title,
+		Active:       active,
+		User:         user,
+		CSRF:         csrfToken(r),
+		BuildVersion: version.Version,
 	}
 }
 
@@ -30,9 +30,9 @@ func (s *Server) handleSetupGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.admin.render(w, http.StatusOK, "setup", adminPage{
-		Title:   "安装",
-		CSRF:    csrfToken(r),
-		Version: version.Version,
+		Title:        "安装",
+		CSRF:         csrfToken(r),
+		BuildVersion: version.Version,
 	})
 }
 
@@ -107,19 +107,19 @@ func (s *Server) handleSetupPost(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) renderSetup(w http.ResponseWriter, r *http.Request, status int, message string) {
 	s.admin.render(w, status, "setup", adminPage{
-		Title:   "安装",
-		CSRF:    csrfToken(r),
-		Version: version.Version,
-		Error:   message,
+		Title:        "安装",
+		CSRF:         csrfToken(r),
+		BuildVersion: version.Version,
+		Error:        message,
 	})
 }
 
 func (s *Server) handleLoginGet(w http.ResponseWriter, r *http.Request) {
 	s.admin.render(w, http.StatusOK, "login", adminPage{
-		Title:   "登录",
-		CSRF:    csrfToken(r),
-		Version: version.Version,
-		Next:    safeNext(r.URL.Query().Get("next")),
+		Title:        "登录",
+		CSRF:         csrfToken(r),
+		BuildVersion: version.Version,
+		Next:         safeNext(r.URL.Query().Get("next")),
 	})
 }
 
@@ -160,11 +160,11 @@ func (s *Server) handleLoginPost(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) renderLogin(w http.ResponseWriter, r *http.Request, status int, next, message string) {
 	s.admin.render(w, status, "login", adminPage{
-		Title:   "登录",
-		CSRF:    csrfToken(r),
-		Version: version.Version,
-		Next:    next,
-		Error:   message,
+		Title:        "登录",
+		CSRF:         csrfToken(r),
+		BuildVersion: version.Version,
+		Next:         next,
+		Error:        message,
 	})
 }
 

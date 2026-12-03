@@ -6,17 +6,22 @@
   <input type="hidden" name="version" value="{{.Version}}">
 
   <div class="editor-bar">
-    <a class="btn" href="/admin/contents">返回</a>
-    <span class="bar-title">{{kindText .Kind}}</span>
-    {{if .AutosaveURL}}<span class="autosave-state" id="autosave-state" role="status" aria-live="polite"></span>{{end}}
-    {{if and (not .IsNew) .PreviewURL}}<a class="btn" target="_blank" rel="noopener" href="{{.PreviewURL}}">预览</a>{{end}}
+    <a class="back" href="/admin/contents">← 内容</a>
+    <span class="doc-state">
+      {{if .AutosaveURL}}<span class="autosave-state" id="autosave-state" role="status" aria-live="polite"></span>{{else}}未保存{{end}}
+    </span>
     <span class="bar-spacer"></span>
+    {{if and (not .IsNew) .PreviewURL}}<a class="btn" target="_blank" rel="noopener" href="{{.PreviewURL}}">预览</a>{{end}}
     {{if not .IsNew}}<button type="submit" form="delete-form" class="btn danger" data-confirm="确定删除这条内容？">删除</button>{{end}}
     <button type="submit" class="btn primary">保存</button>
   </div>
 
   <div class="editor-layout">
     <div class="editor-main">
+      <div class="doc-top">
+        <span class="status status-{{.Status}}">{{statusText .Status}}</span>
+        
+      </div>
       <input class="title-input" type="text" name="title" value="{{.ContentTitle}}"
              placeholder="标题" required maxlength="200" autofocus>
       <label class="path-field">
@@ -33,6 +38,7 @@
     </div>
 
     <aside class="editor-side">
+      <h3>文章设置</h3>
       <div class="side-block">
         <label class="field">
           <span>状态</span>
@@ -92,7 +98,7 @@
       {{if .Revisions}}
       <div class="side-block revisions">
         <h2>版本历史</h2>
-        <p class="muted small">保留最近 20 个快照。恢复会先保存当前版本。</p>
+        <p class="small">保留最近 20 个快照。恢复会先保存当前版本。</p>
         {{range .Revisions}}
         <form method="post" action="/admin/contents/{{$.ID}}/revisions/{{.ID}}/restore" class="revision-row">
           <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
@@ -118,8 +124,8 @@
 </form>
 {{end}}
 
-<script id="vditorIconScript" src="/admin/static/vditor/dist/js/icons/ant.js?v={{.Version}}" defer></script>
-<script src="/admin/static/vditor/dist/index.min.js?v={{.Version}}" defer></script>
-<script src="/admin/static/editor.js?v={{.Version}}" defer></script>
-<script src="/admin/static/autosave.js?v={{.Version}}" defer></script>
+<script id="vditorIconScript" src="/admin/static/vditor/dist/js/icons/ant.js?v={{.BuildVersion}}" defer></script>
+<script src="/admin/static/vditor/dist/index.min.js?v={{.BuildVersion}}" defer></script>
+<script src="/admin/static/editor.js?v={{.BuildVersion}}" defer></script>
+<script src="/admin/static/autosave.js?v={{.BuildVersion}}" defer></script>
 {{end}}

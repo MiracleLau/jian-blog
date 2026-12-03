@@ -263,8 +263,10 @@ func (s *Store) InUse(ctx context.Context, path string) (bool, error) {
 				cover = ? OR html LIKE ? OR markdown LIKE ? OR meta_json LIKE ?
 			 )) +
 			(SELECT count(*) FROM theme_options WHERE value = ?) +
-			(SELECT count(*) FROM widgets WHERE config LIKE ?) AS value`,
-		path, "%"+path+"%", "%"+path+"%", "%"+path+"%", path, "%"+path+"%").
+			(SELECT count(*) FROM widgets WHERE config LIKE ?) +
+			(SELECT count(*) FROM revisions WHERE markdown LIKE ? OR html LIKE ?) AS value`,
+		path, "%"+path+"%", "%"+path+"%", "%"+path+"%", path, "%"+path+"%",
+		"%"+path+"%", "%"+path+"%").
 		Scan(&found).Error
 	if err != nil {
 		return false, err
@@ -296,6 +298,71 @@ func (s *Store) Delete(ctx context.Context, id uint) error {
 		s.removeUpload(item.ThumbPath)
 	}
 	return nil
+}
+
+// Orphans lists media rows that nothing references: no content, theme option
+// or widget points at their URL. One scan of all references, not one per file.
+func (s *Store) Orphans(ctx context.Context) ([]model.Media, error) {
+	var items []model.Media
+	if err := s.db.WithContext(ctx).Order("created_at DESC, id DESC").Find(&items).Error; err != nil {
+		return nil, err
+	}
+	if len(items) == 0 {
+		return nil, nil
+	}
+	rows, err := s.db.WithContext(ctx).Raw(`
+		SELECT cover FROM contents WHERE deleted_at IS NULL AND cover <> ''
+		UNION ALL SELECT html FROM contents WHERE deleted_at IS NULL AND html <> ''
+		UNION ALL SELECT markdown FROM contents WHERE deleted_at IS NULL AND markdown <> ''
+		UNION ALL SELECT meta_json FROM contents WHERE deleted_at IS NULL AND meta_json <> ''
+		UNION ALL SELECT value FROM theme_options
+		UNION ALL SELECT config FROM widgets
+		UNION ALL SELECT markdown FROM revisions WHERE markdown <> ''
+		UNION ALL SELECT html FROM revisions WHERE html <> ''`).Rows()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var refs strings.Builder
+	for rows.Next() {
+		var ref string
+		if err := rows.Scan(&ref); err != nil {
+			return nil, err
+		}
+		refs.WriteString(ref)
+		refs.WriteByte('\n')
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	haystack := refs.String()
+	orphans := make([]model.Media, 0, len(items))
+	for _, item := range items {
+		if !strings.Contains(haystack, item.Path) {
+			orphans = append(orphans, item)
+		}
+	}
+	return orphans, nil
+}
+
+// DeleteOrphans removes every unreferenced media row and its files.
+func (s *Store) DeleteOrphans(ctx context.Context) (int, error) {
+	orphans, err := s.Orphans(ctx)
+	if err != nil {
+		return 0, err
+	}
+	deleted := 0
+	for _, item := range orphans {
+		switch err := s.Delete(ctx, item.ID); {
+		case err == nil:
+			deleted++
+		case errors.Is(err, ErrNotFound), errors.Is(err, ErrInUse):
+			// Referenced or already gone between the scan and the delete.
+		default:
+			return deleted, err
+		}
+	}
+	return deleted, nil
 }
 
 func (s *Store) removeUpload(urlPath string) {

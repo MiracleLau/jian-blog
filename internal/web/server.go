@@ -136,6 +136,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /admin/categories/{id}/delete", s.requireAuth(s.handleCategoryDelete))
 	mux.HandleFunc("GET /admin/contents", s.requireAuth(s.handleContents))
 	mux.HandleFunc("GET /admin/media", s.requireAuth(s.handleMediaLibrary))
+	mux.HandleFunc("POST /admin/media/orphans/delete", s.requireAuth(s.handleMediaOrphansDelete))
 	mux.HandleFunc("POST /admin/media/{id}/delete", s.requireAuth(s.handleMediaDelete))
 	mux.HandleFunc("GET /admin/widgets", s.requireAuth(s.handleWidgets))
 	mux.HandleFunc("POST /admin/widgets", s.requireAuth(s.handleWidgetCreate))

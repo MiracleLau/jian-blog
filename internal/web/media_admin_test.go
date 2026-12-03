@@ -63,3 +63,46 @@ func TestMediaLibraryDeleteAndPagination(t *testing.T) {
 		t.Errorf("library count text missing: %s", body[:min(len(body), 400)])
 	}
 }
+
+func TestMediaOrphanCleanup(t *testing.T) {
+	e := newEnv(t, 5)
+	e.setupAdmin(t, "admin", "correct-horse-9")
+
+	var items []model.Media
+	for i := 0; i < 3; i++ {
+		item := model.Media{
+			Path:         fmt.Sprintf("/uploads/orphan%d.png", i),
+			MIME:         "image/png",
+			OriginalName: fmt.Sprintf("orphan%d.png", i),
+			CreatedAt:    time.Now().UTC(),
+		}
+		if err := e.db.Create(&item).Error; err != nil {
+			t.Fatal(err)
+		}
+		items = append(items, item)
+	}
+	resp := e.request(t, http.MethodPost, "/admin/contents", e.form(t, map[string]string{
+		"kind": "post", "format": "markdown", "title": "用图", "path": "/orphan-ref",
+		"markdown": "![x](" + items[0].Path + ")", "status": "published",
+	}))
+	readBody(t, resp)
+
+	resp = e.request(t, http.MethodGet, "/admin/media", nil)
+	body := readBody(t, resp)
+	if !strings.Contains(body, "清理 2 个无主文件") {
+		t.Fatalf("orphan count missing: %s", body[:min(len(body), 600)])
+	}
+
+	resp = e.request(t, http.MethodPost, "/admin/media/orphans/delete", e.form(t, nil))
+	readBody(t, resp)
+	location, _ := url.QueryUnescape(resp.Header.Get("Location"))
+	if resp.StatusCode != http.StatusSeeOther || !strings.Contains(location, "已清理 2 个") {
+		t.Fatalf("cleanup = %d %q", resp.StatusCode, location)
+	}
+
+	var remaining []model.Media
+	e.db.Find(&remaining)
+	if len(remaining) != 1 || remaining[0].ID != items[0].ID {
+		t.Errorf("remaining = %+v", remaining)
+	}
+}

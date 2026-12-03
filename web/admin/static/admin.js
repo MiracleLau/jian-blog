@@ -61,3 +61,37 @@
     });
   });
 })();
+
+(function () {
+  "use strict";
+
+  var form = document.getElementById("media-upload");
+  if (!form) return;
+  var status = document.getElementById("media-upload-status");
+  var button = form.querySelector('button[type="submit"]');
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var csrf = meta ? meta.getAttribute("content") : "";
+    button.disabled = true;
+    if (status) status.textContent = "上传中…";
+
+    fetch(form.action, {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      body: new FormData(form)
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok || !data.success) {
+          throw new Error((data && data.error) || "上传失败");
+        }
+        var name = data.file && data.file.name ? data.file.name : "图片";
+        window.location.href = "/admin/media?notice=" + encodeURIComponent("已上传 " + name + "。");
+      });
+    }).then(null, function (error) {
+      button.disabled = false;
+      if (status) status.textContent = error.message || "上传失败，请重试。";
+    });
+  });
+})();
