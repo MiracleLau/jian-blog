@@ -437,7 +437,11 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .vditor-toolbar__item button { color: var(--soft); }
 .vditor-toolbar__item button:hover, .vditor-toolbar__item button.vditor-menu--current { color: var(--accent); }
 .vditor-reset { color: var(--ink); font-family: var(--font-serif); }
-.vditor-ir pre.vditor-reset { padding-left: 15px !important; padding-right: 15px !important; }
+/* Vditor 的 H1–H6 标记浮在正文左侧 29px，内边距太小会把标记裁掉。 */
+.vditor-ir pre.vditor-reset { padding: 16px 28px 16px 44px !important; }
+@media (max-width: 720px) {
+  .vditor-ir pre.vditor-reset { padding: 14px 16px 14px 36px !important; }
+}
 
 /* ---------- 主题 ---------- */
 .theme-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 24px; align-items: start; }
