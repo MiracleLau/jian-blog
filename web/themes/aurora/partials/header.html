@@ -5,4 +5,4 @@
     {{template "navtree" .Menu}}
   </nav>
 </header>
-{{define "navtree"}}{{range .}}<span class="nav-item"><a href="{{.URL}}" class="{{if .Active}}active{{end}}" {{if .Active}}aria-current="page"{{end}}>{{.Title}}</a>{{if .Children}}<span class="subnav">{{template "navtree" .Children}}</span>{{end}}</span>{{end}}{{end}}
+{{define "navtree"}}{{range .}}<span class="nav-item{{if .Children}} has-children{{end}}"><a href="{{.URL}}" class="{{if .Active}}active{{end}}" {{if .Active}}aria-current="page"{{end}}>{{.Title}}</a>{{if .Children}}<span class="subnav">{{template "navtree" .Children}}</span>{{end}}</span>{{end}}{{end}}

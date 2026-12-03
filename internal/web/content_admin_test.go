@@ -485,6 +485,9 @@ func TestMenusAdminAndPublicNav(t *testing.T) {
 	if !strings.Contains(body, "https://example.com") || !strings.Contains(body, `href="/privacy"`) {
 		t.Errorf("custom menu links missing")
 	}
+	if !strings.Contains(body, `class="subnav"`) {
+		t.Error("submenu markup missing")
+	}
 
 	resp = e.request(t, http.MethodGet, "/admin/menus", nil)
 	body = readBody(t, resp)

@@ -1,6 +1,7 @@
 :root {
   --accent-base: #b25e3e;
   --accent: var(--accent-base);
+  --accent-soft: #f6ede8;
   --bg: #fffdf9;
   --panel: #ffffff;
   --ink: #2f2a26;
@@ -22,6 +23,7 @@ body { --accent: var(--accent-base); }
     --soft: #c3b8ae;
     --faint: #94897f;
     --line: #3a3330;
+    --accent-soft: #3a2f2a;
   }
   body { --accent: color-mix(in srgb, var(--accent-base) 58%, white); }
 }
@@ -185,14 +187,79 @@ a { color: inherit; }
 }
 
 .nav-item { position: relative; display: inline-flex; align-items: center; }
-.aurora-nav .subnav {
-  display: inline-flex;
-  gap: 12px;
-  margin-left: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
-  font-size: 0.9em;
+.aurora-nav .nav-item.has-children > a::after {
+  content: "";
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: middle;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid currentColor;
+  opacity: 0.45;
 }
+.aurora-nav .subnav {
+  position: absolute;
+  top: 100%;
+  left: -10px;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 150px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px rgba(30, 35, 32, 0.14);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.aurora-nav .nav-item:hover > .subnav,
+.aurora-nav .nav-item:focus-within > .subnav { display: flex; }
+.aurora-nav .subnav .nav-item { display: block; }
+.aurora-nav .subnav .nav-item.has-children > a { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aurora-nav .subnav .nav-item.has-children > a::after {
+  margin-left: auto;
+  border-top: 3px solid transparent;
+  border-right: 0;
+  border-bottom: 3px solid transparent;
+  border-left: 4px solid currentColor;
+}
+.aurora-nav .subnav a { display: block; padding: 6px 10px; border-bottom: 0; border-radius: 6px; }
+.aurora-nav .subnav a:hover { background: var(--accent-soft); color: var(--accent); }
+.aurora-nav .subnav a.active { background: var(--accent-soft); color: var(--accent); border-bottom: 0; }
+.aurora-nav > .nav-item > .subnav { left: auto; right: -10px; }
+.aurora-nav .subnav .subnav { top: 0; left: auto; right: 100%; }
+
+@media (max-width: 640px), (hover: none) {
+  .aurora-nav .nav-item.has-children > a::after { content: none; }
+  .aurora-nav .subnav {
+    position: static;
+    display: inline-flex;
+    flex-direction: row;
+    gap: 10px;
+    min-width: 0;
+    margin-left: 6px;
+    padding: 0 0 0 10px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.9em;
+  }
+  .aurora-nav .subnav .nav-item { display: inline-flex; align-items: center; }
+  .aurora-nav .subnav .nav-item.has-children > a { display: inline-flex; justify-content: flex-start; }
+  .aurora-nav .subnav a { padding: 0; }
+  .aurora-nav .subnav .subnav {
+    position: static;
+    display: inline-flex;
+    margin-left: 6px;
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+}
+
 
 .skip-link {
   position: absolute;
