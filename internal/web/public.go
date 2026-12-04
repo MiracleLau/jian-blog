@@ -58,6 +58,7 @@ type themePost struct {
 	Summary     string
 	Date        string
 	Kind        string
+	Cover       string
 	ReadingTime int
 	Category    *themeTaxonomy
 	Tags        []themeTaxonomy
@@ -409,6 +410,7 @@ func (s *Server) themePost(item *model.Content) themePost {
 		Summary: summary,
 		Date:    date,
 		Kind:    item.Kind,
+		Cover:   coverFor(item),
 	}
 }
 

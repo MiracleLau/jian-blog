@@ -72,10 +72,18 @@
           <span>摘要</span>
           <textarea name="summary" rows="4" maxlength="300" placeholder="不填则使用正文开头">{{.Summary}}</textarea>
         </label>
-        <label class="field">
+        <div class="field">
           <span>封面图片地址</span>
-          <input type="text" name="cover" value="{{.Cover}}" placeholder="/uploads/... 或 https://...">
-        </label>
+          <div class="cover-input">
+            <input type="text" name="cover" id="cover-url" value="{{.Cover}}" placeholder="/uploads/... 或 https://...">
+            <button type="button" class="btn small" id="cover-pick">媒体库</button>
+          </div>
+          <div class="cover-preview" id="cover-preview"{{if not .Cover}} hidden{{end}}>
+            <img src="{{.Cover}}" alt="封面预览">
+            <button type="button" class="btn small" id="cover-clear">清除</button>
+          </div>
+          <small>留空时自动使用正文第一张图片；没有图片时使用随机生成的封面。</small>
+        </div>
       </div>
 
       <div class="side-block">
@@ -134,6 +142,21 @@
   <input type="hidden" name="csrf_token" value="{{.CSRF}}">
 </form>
 {{end}}
+
+<dialog id="cover-dialog" class="cover-dialog" aria-labelledby="cover-dialog-title">
+  <div class="cover-dialog-head">
+    <div>
+      <h2 id="cover-dialog-title">从媒体库选择封面</h2>
+      <p class="muted" id="cover-dialog-status" role="status" aria-live="polite"></p>
+    </div>
+    <button type="button" class="btn small" id="cover-dialog-close">关闭</button>
+  </div>
+  <div class="cover-dialog-tools">
+    <label class="btn small cover-upload">上传新图片<input type="file" id="cover-upload" accept="image/jpeg,image/png,image/gif" hidden></label>
+  </div>
+  <div class="cover-grid" id="cover-grid"></div>
+  <div class="cover-dialog-foot"><button type="button" class="btn small" id="cover-more" hidden>加载更多</button></div>
+</dialog>
 
 <script src="/admin/static/autosave.js?v={{.BuildVersion}}" defer></script>
 <script id="vditorIconScript" src="/admin/static/vditor/dist/js/icons/ant.js?v={{.BuildVersion}}" defer></script>

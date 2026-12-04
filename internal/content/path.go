@@ -24,6 +24,7 @@ var reservedPrefixes = map[string]bool{
 	"theme-assets": true, "preview": true, "search": true, "tags": true,
 	"tag": true, "category": true, "archive": true, "page": true,
 	"feed.xml": true, "sitemap.xml": true, "robots.txt": true, "healthz": true,
+	"covers": true,
 }
 
 // NormalizeSlug lowercases and keeps letters, digits, dashes and underscores.

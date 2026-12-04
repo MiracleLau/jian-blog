@@ -154,6 +154,7 @@ type Post struct {
     Summary     string
     Date        string // 2006-01-02
     Kind        string // post / page
+    Cover       string // 手动封面 → 正文第一张图片 → 自动生成的封面
     ReadingTime int    // 预计阅读分钟数，0 表示未知
     Category    *TaxItem
     Tags        []TaxItem

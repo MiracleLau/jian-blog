@@ -109,6 +109,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /feed.xml", s.handleFeed)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
+	mux.HandleFunc("GET /covers/{seed}", s.handleCover)
 	mux.HandleFunc("GET /theme-assets/{slug}/{path...}", s.handleThemeAsset)
 	mux.HandleFunc("GET /uploads/{path...}", s.handleUpload)
 	mux.Handle("GET /admin/static/", s.adminStatic())
@@ -157,6 +158,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /admin/contents/{id}", s.requireAuth(s.handleContentUpdate))
 	mux.HandleFunc("POST /admin/contents/{id}/delete", s.requireAuth(s.handleContentDelete))
 	mux.HandleFunc("POST /admin/contents/bulk", s.requireAuth(s.handleContentsBulk))
+	mux.HandleFunc("GET /admin/api/media", s.requireAuth(s.handleMediaList))
 	mux.HandleFunc("POST /admin/api/media", s.requireAuth(s.handleMediaUpload))
 	mux.HandleFunc("GET /admin/", s.requireAuth(s.handleAdminCatchAll))
 

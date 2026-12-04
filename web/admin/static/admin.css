@@ -638,3 +638,76 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   .grid { grid-template-columns: 1fr; }
   .theme-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* ---------- 封面选择 ---------- */
+.cover-input { display: flex; gap: 6px; align-items: center; }
+.cover-input input { flex: 1; min-width: 0; }
+.cover-preview {
+  position: relative;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.cover-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.cover-preview .btn { position: absolute; right: 8px; bottom: 8px; }
+
+.cover-dialog {
+  width: min(880px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+}
+.cover-dialog::backdrop { background: rgba(20, 24, 28, 0.5); }
+.cover-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.cover-dialog-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.cover-dialog-head p { margin: 4px 0 0; min-height: 1em; }
+.cover-dialog-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.cover-upload { cursor: pointer; }
+.cover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 14px 18px;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+.cover-item {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--soft);
+  cursor: pointer;
+  text-align: left;
+}
+.cover-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.cover-item span {
+  display: block;
+  padding: 6px 8px;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cover-item:hover, .cover-item:focus-visible { border-color: var(--accent); color: var(--ink); }
+.cover-dialog-foot { display: flex; justify-content: center; padding: 0 18px 16px; }
+.cover-dialog [hidden] { display: none !important; }

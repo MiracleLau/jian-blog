@@ -72,7 +72,7 @@ func TestNormalizePath(t *testing.T) {
 		}
 	}
 
-	for _, in := range []string{"", "/", "/../x", "/admin", "/Category/x", "/feed.xml"} {
+	for _, in := range []string{"", "/", "/../x", "/admin", "/Category/x", "/feed.xml", "/covers/abc"} {
 		if _, err := content.NormalizePath(in); err == nil {
 			t.Errorf("NormalizePath(%q) accepted", in)
 		}

@@ -13,6 +13,68 @@ import (
 	"myblog/internal/media"
 )
 
+type mediaListItem struct {
+	Path   string `json:"path"`
+	Thumb  string `json:"thumb"`
+	Name   string `json:"name"`
+	Width  int    `json:"width"`
+	Height int    `json:"height"`
+}
+
+type mediaListResponse struct {
+	Items      []mediaListItem `json:"items"`
+	Page       int             `json:"page"`
+	TotalPages int             `json:"totalPages"`
+	Total      int64           `json:"total"`
+}
+
+func (s *Server) handleMediaList(w http.ResponseWriter, r *http.Request) {
+	if s.media == nil {
+		writeUploadError(w, http.StatusServiceUnavailable, "媒体库未启用")
+		return
+	}
+	page := atoiDefault(r.URL.Query().Get("page"), 1)
+	if page < 1 {
+		page = 1
+	}
+	perPage := atoiDefault(r.URL.Query().Get("per_page"), mediaPerPage)
+	if perPage < 1 {
+		perPage = mediaPerPage
+	}
+	if perPage > 80 {
+		perPage = 80
+	}
+	items, total, err := s.media.List(r.Context(), page, perPage)
+	if err != nil {
+		s.log.Error("list media", "error", err)
+		writeUploadError(w, http.StatusInternalServerError, "无法读取媒体库")
+		return
+	}
+	totalPages := int((total + int64(perPage) - 1) / int64(perPage))
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	if page > totalPages && total > 0 {
+		page = totalPages
+		items, _, err = s.media.List(r.Context(), page, perPage)
+		if err != nil {
+			s.log.Error("list media", "error", err)
+			writeUploadError(w, http.StatusInternalServerError, "无法读取媒体库")
+			return
+		}
+	}
+	resp := mediaListResponse{Items: []mediaListItem{}, Page: page, TotalPages: totalPages, Total: total}
+	for _, item := range items {
+		resp.Items = append(resp.Items, mediaListItem{
+			Path: item.Path, Thumb: item.ThumbPath, Name: item.OriginalName,
+			Width: item.Width, Height: item.Height,
+		})
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(resp)
+}
+
 type uploadResponse struct {
 	Success int `json:"success"`
 	File    *struct {
