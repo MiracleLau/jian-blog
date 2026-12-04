@@ -51,7 +51,7 @@ func Migrate(gdb *gorm.DB) error {
 			return fmt.Errorf("read migration %s: %w", version, err)
 		}
 		statements := splitSQL(string(body))
-		if err := gdb.Transaction(func(tx *gorm.DB) error {
+		apply := func(tx *gorm.DB) error {
 			for i, stmt := range statements {
 				if err := tx.Exec(stmt).Error; err != nil {
 					return fmt.Errorf("migration %s statement %d: %w", version, i+1, err)
@@ -61,12 +61,30 @@ func Migrate(gdb *gorm.DB) error {
 				"INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
 				version, time.Now().UTC(),
 			).Error
-		}); err != nil {
-			return err
+		}
+		// PRAGMA foreign_keys is a no-op inside a transaction. Table rebuilds
+		// that drop a referenced table must disable it before the transaction.
+		if !strings.HasPrefix(string(body), disableForeignKeys) {
+			if err := gdb.Transaction(apply); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := gdb.Exec("PRAGMA foreign_keys = OFF").Error; err != nil {
+			return fmt.Errorf("migration %s: %w", version, err)
+		}
+		migrateErr := gdb.Transaction(apply)
+		if err := gdb.Exec("PRAGMA foreign_keys = ON").Error; err != nil && migrateErr == nil {
+			migrateErr = fmt.Errorf("migration %s: %w", version, err)
+		}
+		if migrateErr != nil {
+			return migrateErr
 		}
 	}
 	return nil
 }
+
+const disableForeignKeys = "-- pragma: foreign_keys=off"
 
 // splitSQL strips line comments and splits on semicolons. Migrations are
 // intentionally simple SQL and must not rely on semicolons inside literals.

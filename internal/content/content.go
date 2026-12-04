@@ -276,7 +276,7 @@ func (s *Store) build(in Input, now time.Time) (*model.Content, error) {
 	if in.Kind != model.KindPost && in.Kind != model.KindPage {
 		return nil, fmt.Errorf("%w: 未知内容类型 %q", ErrInvalidInput, in.Kind)
 	}
-	if in.Format != model.FormatMarkdown {
+	if in.Format != model.FormatMarkdown && !(in.Format == model.FormatHTML && in.Kind == model.KindPage) {
 		return nil, fmt.Errorf("%w: 未知内容格式 %q", ErrInvalidInput, in.Format)
 	}
 	if in.AuthorID == 0 {
@@ -322,7 +322,7 @@ func (s *Store) apply(existing model.Content, in Input, now time.Time) (model.Co
 	if len([]rune(title)) > 200 {
 		return model.Content{}, fmt.Errorf("%w: 标题不能超过 200 个字符", ErrInvalidInput)
 	}
-	if in.Format != model.FormatMarkdown {
+	if in.Format != model.FormatMarkdown && !(in.Format == model.FormatHTML && existing.Kind == model.KindPage) {
 		return model.Content{}, fmt.Errorf("%w: 未知内容格式 %q", ErrInvalidInput, in.Format)
 	}
 

@@ -42,6 +42,7 @@ type publicData struct {
 	Nonce       string
 	Options     map[string]any
 	Widgets     map[string][]themeWidget
+	RawHTML     bool
 }
 
 type themeNavItem struct {
@@ -202,6 +203,7 @@ func (s *Server) renderContent(w http.ResponseWriter, r *http.Request, item *mod
 		Content:     template.HTML(item.HTML),
 		Post:        &post,
 		JSONLD:      s.articleJSONLD(item),
+		RawHTML:     item.Format == model.FormatHTML,
 	}
 	s.renderThemeCandidates(w, r, candidates, data)
 }
@@ -245,6 +247,9 @@ func (s *Server) renderThemeCandidates(w http.ResponseWriter, r *http.Request, c
 	data.Options = options
 	data.Widgets = s.widgetAreas(r.Context(), r, th)
 	areas := data.Widgets
+	if data.RawHTML || hasCustomWidget(areas) {
+		w.Header().Set("Content-Security-Policy", customCSP)
+	}
 	body, err := th.RenderFuncs(resolved, data, template.FuncMap{
 		"themeOption": func(key string) any { return options[key] },
 		"widgets":     func(area string) []themeWidget { return areas[area] },
@@ -330,6 +335,17 @@ func resolveTemplate(th *theme.Theme, candidates []string) string {
 		}
 	}
 	return ""
+}
+
+func hasCustomWidget(areas map[string][]themeWidget) bool {
+	for _, items := range areas {
+		for _, item := range items {
+			if item.Type == "custom" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (s *Server) navMenu(r *http.Request, slug string) []themeNavItem {

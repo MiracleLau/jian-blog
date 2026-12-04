@@ -10,6 +10,7 @@
   if (state) state.textContent = "自动保存已开启";
   var versionInput = form.querySelector('input[name="version"]');
   var titleInput = form.querySelector('input[name="title"]');
+  var formatSelect = form.querySelector('select[name="format"]');
   var markdown = document.getElementById("markdown");
   var csrfMeta = document.querySelector('meta[name="csrf-token"]');
   var csrf = csrfMeta ? csrfMeta.getAttribute("content") : "";
@@ -19,6 +20,10 @@
 
   function bodyValue() {
     return Promise.resolve(markdown ? markdown.value : "");
+  }
+
+  function formatValue() {
+    return formatSelect ? formatSelect.value : "";
   }
 
   function show(text, kind) {
@@ -34,7 +39,8 @@
       payload.append("version", versionInput ? versionInput.value : "0");
       payload.append("title", titleInput ? titleInput.value : "");
       payload.append("markdown", body);
-      var fingerprint = body + "|" + (titleInput ? titleInput.value : "");
+      payload.append("format", formatValue());
+      var fingerprint = body + "|" + (titleInput ? titleInput.value : "") + "|" + formatValue();
       if (fingerprint === lastSaved) return;
       saving = true;
       show("正在自动保存…", "busy");

@@ -16,6 +16,7 @@
     <nav class="rail-nav">
       <a href="/admin/" class="{{if eq .Active "dashboard"}}active{{end}}"><b>盘</b><span class="nav-label">仪表盘</span></a>
       <a href="/admin/contents" class="{{if eq .Active "contents"}}active{{end}}"><b>文</b><span class="nav-label">文章</span></a>
+      <a href="/admin/contents?kind=page" class="{{if eq .Active "pages"}}active{{end}}"><b>页</b><span class="nav-label">页面</span></a>
       <a href="/admin/categories" class="{{if eq .Active "categories"}}active{{end}}"><b>类</b><span class="nav-label">分类</span></a>
       <a href="/admin/media" class="{{if eq .Active "media"}}active{{end}}"><b>素</b><span class="nav-label">素材</span></a>
       <a href="/admin/theme" class="{{if eq .Active "theme"}}active{{end}}"><b>题</b><span class="nav-label">主题</span></a>

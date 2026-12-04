@@ -51,6 +51,7 @@ type editorPage struct {
 	TagNames        string
 	Status          string
 	PublishValue    string
+	Format          string
 	Markdown        string
 	Pinned          bool
 	Templates       []templateOption
@@ -79,6 +80,7 @@ type contentForm struct {
 	TagNames     string
 	Status       string
 	PublishValue string
+	Format       string
 	Markdown     string
 	Pinned       bool
 	Template     string
@@ -86,9 +88,18 @@ type contentForm struct {
 	PublishedAt  *time.Time
 }
 
+func contentActive(kind string) string {
+	if kind == model.KindPage {
+		return "pages"
+	}
+	return "contents"
+}
+
 func (s *Server) handleContents(w http.ResponseWriter, r *http.Request) {
-	// 页面功能暂时下线，后台只管理文章。
-	kind := model.KindPost
+	kind := r.URL.Query().Get("kind")
+	if kind != model.KindPage {
+		kind = model.KindPost
+	}
 	status := r.URL.Query().Get("status")
 	switch status {
 	case model.StatusDraft, model.StatusPublished, model.StatusScheduled:
@@ -116,7 +127,7 @@ func (s *Server) handleContents(w http.ResponseWriter, r *http.Request) {
 		totalPages = 1
 	}
 	page := contentsPage{
-		adminPage:  s.adminPage(r, "文章", "contents"),
+		adminPage:  s.adminPage(r, kindText(kind), contentActive(kind)),
 		Items:      result.Items,
 		Total:      result.Total,
 		Page:       result.Page,
@@ -169,15 +180,23 @@ func contentsURL(kind, status, query string, page int) string {
 }
 
 func (s *Server) handleContentNew(w http.ResponseWriter, r *http.Request) {
-	// 页面功能暂时下线：新建内容一律是文章。
-	kind := model.KindPost
+	kind := r.URL.Query().Get("kind")
+	if kind != model.KindPage {
+		kind = model.KindPost
+	}
+	format := r.URL.Query().Get("format")
+	if kind != model.KindPage || format != model.FormatHTML {
+		format = model.FormatMarkdown
+	}
 	page := editorPage{
-		adminPage:  s.adminPage(r, "新建"+kindText(kind), "contents"),
+		adminPage:  s.adminPage(r, "新建"+kindText(kind), contentActive(kind)),
 		IsNew:      true,
 		Kind:       kind,
+		Format:     format,
 		Status:     model.StatusDraft,
 		ActionURL:  "/admin/contents",
 		Categories: s.editorCategories(r.Context(), nil),
+		Templates:  s.pageTemplateOptions(),
 	}
 	s.admin.render(w, http.StatusOK, "editor", page)
 }
@@ -321,12 +340,30 @@ func (s *Server) handleRevisionRestore(w http.ResponseWriter, r *http.Request) {
 		s.admin.render(w, http.StatusNotFound, "notfound", s.adminPage(r, "版本不存在", "notfound"))
 		return
 	}
-	derived, err := render.Markdown(rev.Markdown)
+	format := rev.Format
+	if format == "" {
+		format = model.FormatMarkdown
+	}
+	in := contentstore.Input{
+		Kind: item.Kind, Title: rev.Title, Path: item.Path, Format: format,
+		Markdown: rev.Markdown, Summary: item.Summary,
+		Cover: item.Cover, Status: item.Status, PublishedAt: item.PublishedAt,
+		Pinned: item.Pinned, Template: item.Template, MetaJSON: item.MetaJSON,
+		AuthorID: item.AuthorID, Version: atoi64(r.FormValue("version")),
+	}
 	page := s.editorPageFromContent(r, item)
-	if err != nil {
-		page.Error = renderErrorMessage(err)
-		s.admin.render(w, http.StatusBadRequest, "editor", page)
-		return
+	switch format {
+	case model.FormatHTML:
+		in.HTML = rev.Markdown
+		in.Text = render.PlainText(rev.Markdown)
+	case model.FormatMarkdown:
+		derived, renderErr := render.Markdown(rev.Markdown)
+		if renderErr != nil {
+			page.Error = renderErrorMessage(renderErr)
+			s.admin.render(w, http.StatusBadRequest, "editor", page)
+			return
+		}
+		in.HTML, in.Text, in.TOCJSON = derived.HTML, derived.Text, derived.TOCJSON
 	}
 	if err := s.content.SaveRevision(r.Context(), model.Revision{
 		ContentID: item.ID, Title: item.Title, Format: item.Format,
@@ -334,14 +371,6 @@ func (s *Server) handleRevisionRestore(w http.ResponseWriter, r *http.Request) {
 		Note: "恢复前快照",
 	}, 20); err != nil {
 		s.log.Error("snapshot before restore", "error", err, "id", id)
-	}
-	in := contentstore.Input{
-		Kind: item.Kind, Title: rev.Title, Path: item.Path, Format: model.FormatMarkdown,
-		Markdown: rev.Markdown, HTML: derived.HTML,
-		Text: derived.Text, TOCJSON: derived.TOCJSON, Summary: item.Summary,
-		Cover: item.Cover, Status: item.Status, PublishedAt: item.PublishedAt,
-		Pinned: item.Pinned, Template: item.Template, MetaJSON: item.MetaJSON,
-		AuthorID: item.AuthorID, Version: atoi64(r.FormValue("version")),
 	}
 	if _, err := s.content.Update(r.Context(), id, in); err != nil {
 		status, message := contentErrorMessage(err)
@@ -354,6 +383,10 @@ func (s *Server) handleRevisionRestore(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleContentsBulk(w http.ResponseWriter, r *http.Request) {
+	kind := r.FormValue("kind")
+	if kind != model.KindPage {
+		kind = model.KindPost
+	}
 	ids := make([]uint, 0, 20)
 	for _, raw := range r.Form["ids"] {
 		value, err := strconv.ParseUint(raw, 10, 64)
@@ -399,7 +432,7 @@ func (s *Server) handleContentsBulk(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "未知的批量操作", http.StatusBadRequest)
 		return
 	}
-	http.Redirect(w, r, "/admin/contents?notice="+url.QueryEscape("已处理 "+strconv.Itoa(len(ids))+" 条内容。"), http.StatusSeeOther)
+	http.Redirect(w, r, contentsURL(kind, "", "", 1)+"&notice="+url.QueryEscape("已处理 "+strconv.Itoa(len(ids))+" 条内容。"), http.StatusSeeOther)
 }
 
 func (s *Server) handleContentDelete(w http.ResponseWriter, r *http.Request) {
@@ -408,12 +441,16 @@ func (s *Server) handleContentDelete(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	kind := model.KindPost
+	if existing, getErr := s.content.Get(r.Context(), id); getErr == nil {
+		kind = existing.Kind
+	}
 	if err := s.content.Delete(r.Context(), id); err != nil && !errors.Is(err, contentstore.ErrNotFound) {
 		s.log.Error("delete content", "error", err, "id", id)
 		http.Error(w, "删除失败", http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/admin/contents?notice="+url.QueryEscape("已删除。"), http.StatusSeeOther)
+	http.Redirect(w, r, contentsURL(kind, "", "", 1)+"&notice="+url.QueryEscape("已删除。"), http.StatusSeeOther)
 }
 
 func (s *Server) parseContentForm(r *http.Request) (contentForm, error) {
@@ -428,6 +465,7 @@ func (s *Server) parseContentForm(r *http.Request) (contentForm, error) {
 		TagNames:     strings.TrimSpace(r.FormValue("tags")),
 		Status:       r.FormValue("status"),
 		PublishValue: strings.TrimSpace(r.FormValue("published_at")),
+		Format:       r.FormValue("format"),
 		Markdown:     r.FormValue("markdown"),
 		Pinned:       r.FormValue("pinned") != "",
 		Template:     strings.TrimSpace(r.FormValue("template")),
@@ -450,11 +488,15 @@ func (s *Server) parseContentForm(r *http.Request) (contentForm, error) {
 }
 
 func (s *Server) deriveInput(ctx context.Context, form contentForm, authorID uint) (contentstore.Input, []string, error) {
+	format := form.Format
+	if format == "" {
+		format = model.FormatMarkdown
+	}
 	in := contentstore.Input{
 		Kind:        form.Kind,
 		Title:       form.ContentTitle,
 		Path:        form.ContentPath,
-		Format:      model.FormatMarkdown,
+		Format:      format,
 		Summary:     form.Summary,
 		Cover:       form.Cover,
 		Status:      form.Status,
@@ -487,31 +529,40 @@ func (s *Server) deriveInput(ctx context.Context, form contentForm, authorID uin
 	}
 	in.TagIDs = tagIDs
 
-	var derived render.Derived
-	derived, err = render.Markdown(form.Markdown)
-	if err != nil {
-		return in, nil, err
-	}
 	in.Markdown = form.Markdown
-	in.HTML = derived.HTML
-	in.Text = derived.Text
-	in.TOCJSON = derived.TOCJSON
-	return in, derived.Warnings, nil
+	switch format {
+	case model.FormatHTML:
+		in.HTML = form.Markdown
+		in.Text = render.PlainText(form.Markdown)
+	case model.FormatMarkdown:
+		derived, renderErr := render.Markdown(form.Markdown)
+		if renderErr != nil {
+			return in, nil, renderErr
+		}
+		in.HTML = derived.HTML
+		in.Text = derived.Text
+		in.TOCJSON = derived.TOCJSON
+		return in, derived.Warnings, nil
+	default:
+		return in, nil, fmt.Errorf("未知内容格式 %q", format)
+	}
+	return in, nil, nil
 }
 
 func (s *Server) editorPageFromContent(r *http.Request, item *model.Content) editorPage {
 	page := editorPage{
-		adminPage:    s.adminPage(r, "编辑"+kindText(item.Kind), "contents"),
+		adminPage:    s.adminPage(r, "编辑"+kindText(item.Kind), contentActive(item.Kind)),
 		ID:           item.ID,
 		IsNew:        false,
 		Kind:         item.Kind,
 		ActionURL:    fmt.Sprintf("/admin/contents/%d", item.ID),
 		DeleteURL:    fmt.Sprintf("/admin/contents/%d/delete", item.ID),
 		ContentTitle: item.Title,
-		ContentPath:  item.Path,
+		ContentPath:  strings.TrimPrefix(item.Path, "/"),
 		Summary:      item.Summary,
 		Cover:        item.Cover,
 		Status:       item.Status,
+		Format:       item.Format,
 		Markdown:     item.Markdown,
 		Pinned:       item.Pinned,
 		Templates:    s.pageTemplateOptions(),
@@ -563,14 +614,18 @@ func (s *Server) editorPageFromForm(r *http.Request, form contentForm, isNew boo
 		id := form.CategoryID
 		selected = &id
 	}
+	format := form.Format
+	if format == "" {
+		format = model.FormatMarkdown
+	}
 	page := editorPage{
-		adminPage:    s.adminPage(r, title, "contents"),
+		adminPage:    s.adminPage(r, title, contentActive(form.Kind)),
 		IsNew:        isNew,
 		Kind:         form.Kind,
 		ActionURL:    action,
 		DeleteURL:    deleteURL,
 		ContentTitle: form.ContentTitle,
-		ContentPath:  form.ContentPath,
+		ContentPath:  strings.TrimPrefix(form.ContentPath, "/"),
 		Summary:      form.Summary,
 		Cover:        form.Cover,
 		CategoryName: form.CategoryName,
@@ -579,6 +634,7 @@ func (s *Server) editorPageFromForm(r *http.Request, form contentForm, isNew boo
 		TagNames:     form.TagNames,
 		Status:       form.Status,
 		PublishValue: form.PublishValue,
+		Format:       format,
 		Markdown:     form.Markdown,
 		Pinned:       form.Pinned,
 		Templates:    s.pageTemplateOptions(),
@@ -677,17 +733,29 @@ func (s *Server) handleContentAutosave(w http.ResponseWriter, r *http.Request) {
 	if title == "" {
 		title = existing.Title
 	}
+	format := strings.TrimSpace(r.FormValue("format"))
+	if format != model.FormatMarkdown && format != model.FormatHTML {
+		format = existing.Format
+	}
+	if format == model.FormatHTML && existing.Kind != model.KindPage {
+		format = model.FormatMarkdown
+	}
 	in := contentstore.Input{
-		Kind: existing.Kind, Title: title, Path: existing.Path, Format: model.FormatMarkdown,
+		Kind: existing.Kind, Title: title, Path: existing.Path, Format: format,
 		Summary: existing.Summary, Cover: existing.Cover, Status: existing.Status,
 		PublishedAt: existing.PublishedAt, Pinned: existing.Pinned,
 		Template: existing.Template, MetaJSON: existing.MetaJSON,
 		AuthorID: existing.AuthorID, Version: atoi64(r.FormValue("version")),
 	}
 	in.Markdown = r.FormValue("markdown")
-	derived, renderErr := render.Markdown(in.Markdown)
-	if renderErr == nil {
-		in.HTML, in.Text, in.TOCJSON = derived.HTML, derived.Text, derived.TOCJSON
+	if format == model.FormatHTML {
+		in.HTML = in.Markdown
+		in.Text = render.PlainText(in.Markdown)
+	} else {
+		derived, renderErr := render.Markdown(in.Markdown)
+		if renderErr == nil {
+			in.HTML, in.Text, in.TOCJSON = derived.HTML, derived.Text, derived.TOCJSON
+		}
 	}
 	item, err := s.content.Update(r.Context(), id, in)
 	if err != nil {

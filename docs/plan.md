@@ -132,7 +132,7 @@ myblog/
 原则：**源数据只保留一份，派生字段可重建**。
 
 - Markdown：goldmark → HTML；同时生成纯文本。
-- 所有 `html` 过 bluemonday；主题拿到的 `ContentHTML` 是 `template.HTML`。
+- Markdown 文章的 `html` 过 bluemonday；自定义页面（`format=html`）与自定义小工具按管理员选择原样输出，公开页 CSP 相应放宽。主题拿到的 `ContentHTML` 是 `template.HTML`。
 - 保存/发布是事务：源字段 + 派生字段 + 版本快照一起写。
 
 ### 5.3 旧块数据
@@ -340,7 +340,7 @@ myblog/
 - 单管理员；安装向导创建后锁定。
 - argon2id；会话 token 只存 hash；Cookie `HttpOnly`、`Secure`、`SameSite=Lax`。
 - CSRF token；登录/上传/自动保存限流。
-- 正文 HTML 统一 bluemonday 清洗；主题输出只信任 `ContentHTML`。
+- Markdown 文章正文过 bluemonday；自定义页面与自定义小工具本质上是有意的存储型 HTML/脚本能力，只允许单管理员可信输入；后台 CSP 保持严格。
 - 上传类型嗅探、大小限制、路径穿越防护。
 - 后台 CSP 严格；公开站点 CSP 兼顾主题内联资源，需在文档中说明取舍。
 - 主题只从磁盘安装；不提供在线上传/编辑代码，降低 RCE 面。

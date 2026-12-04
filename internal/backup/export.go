@@ -91,7 +91,7 @@ func frontMatter(ctx context.Context, gdb *gorm.DB, item model.Content) string {
 	fmt.Fprintf(&b, "kind: %s\n", item.Kind)
 	fmt.Fprintf(&b, "status: %s\n", item.Status)
 	fmt.Fprintf(&b, "date: %s\n", date)
-	fmt.Fprintf(&b, "format: %s\n", model.FormatMarkdown)
+	fmt.Fprintf(&b, "format: %s\n", item.Format)
 	if category.Name != "" {
 		fmt.Fprintf(&b, "category: %q\n", category.Name)
 	}

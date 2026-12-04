@@ -141,6 +141,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /admin/widgets", s.requireAuth(s.handleWidgets))
 	mux.HandleFunc("POST /admin/widgets", s.requireAuth(s.handleWidgetCreate))
 	mux.HandleFunc("POST /admin/widgets/toggle", s.requireAuth(s.handleWidgetToggle))
+	mux.HandleFunc("POST /admin/widgets/update", s.requireAuth(s.handleWidgetUpdate))
 	mux.HandleFunc("POST /admin/widgets/move", s.requireAuth(s.handleWidgetMove))
 	mux.HandleFunc("POST /admin/widgets/delete", s.requireAuth(s.handleWidgetDelete))
 	mux.HandleFunc("GET /admin/menus", s.requireAuth(s.handleMenus))

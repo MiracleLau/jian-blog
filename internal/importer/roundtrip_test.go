@@ -49,6 +49,13 @@ func TestExportImportRoundTrip(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := store.Create(ctx, content.Input{
+		Kind: model.KindPage, Title: "HTML 页面", Path: "/roundtrip-html",
+		Format: model.FormatHTML, Markdown: `<p>原始 HTML</p>`, HTML: `<p>原始 HTML</p>`,
+		Status: model.StatusDraft, AuthorID: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
 
 	dataDir := t.TempDir()
 	img := image.NewRGBA(image.Rect(0, 0, 2, 2))
@@ -78,7 +85,7 @@ func TestExportImportRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("import: %v (report %+v)", err, result)
 	}
-	if result.Imported != 2 || result.Failed != 0 || result.Media != 1 {
+	if result.Imported != 3 || result.Failed != 0 || result.Media != 1 {
 		t.Fatalf("roundtrip result = %+v", result)
 	}
 
@@ -117,6 +124,13 @@ func TestExportImportRoundTrip(t *testing.T) {
 	}
 	if page.Format != model.FormatMarkdown || !strings.Contains(page.Markdown, "页面正文") {
 		t.Errorf("block page = %+v", page)
+	}
+	var htmlPage model.Content
+	if err := targetDB.Where("path = ?", "/roundtrip-html").First(&htmlPage).Error; err != nil {
+		t.Fatal(err)
+	}
+	if htmlPage.Format != model.FormatHTML || !strings.Contains(htmlPage.Markdown, "<p>原始 HTML</p>") {
+		t.Errorf("html page = %+v", htmlPage)
 	}
 }
 

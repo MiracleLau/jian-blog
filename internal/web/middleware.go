@@ -40,6 +40,17 @@ func nonceFromContext(ctx context.Context) string {
 	return v
 }
 
+const strictCSP = "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; " +
+	"script-src 'self' 'nonce-%s'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; " +
+	"frame-src https://www.youtube-nocookie.com https://player.vimeo.com"
+
+// customCSP is used only on responses that contain admin-authored raw HTML.
+// Those pages may need inline scripts, external embeds and arbitrary frames.
+const customCSP = "default-src 'self'; img-src 'self' data: https:; " +
+	"style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; " +
+	"connect-src 'self' https:; font-src 'self' data: https:; media-src 'self' https:; " +
+	"frame-src *; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
 func (s *Server) securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -49,10 +60,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		// Inline JSON-LD needs a per-request nonce; nothing else may run inline.
 		nonce := newRequestID()
-		h.Set("Content-Security-Policy",
-			"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "+
-				"script-src 'self' 'nonce-"+nonce+"'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; "+
-				"frame-src https://www.youtube-nocookie.com https://player.vimeo.com")
+		h.Set("Content-Security-Policy", fmt.Sprintf(strictCSP, nonce))
 		if s.cfg.SecureCookies() {
 			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}

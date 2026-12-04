@@ -34,6 +34,7 @@ var widgetLabels = map[string]string{
 	"categories":   "分类",
 	"tags":         "标签",
 	"links":        "链接",
+	"custom":       "自定义内容",
 }
 
 func (s *Server) widgetAreas(ctx context.Context, r *http.Request, th *theme.Theme) map[string][]themeWidget {
@@ -117,6 +118,11 @@ func (s *Server) buildWidget(ctx context.Context, r *http.Request, th *theme.The
 		s.log.Error("render widget template", "error", err, "type", item.Type)
 	} else if override != "" {
 		entry.HTML = template.HTML(override)
+		return entry, nil
+	}
+
+	if item.Type == "custom" {
+		entry.HTML = template.HTML(item.Config)
 		return entry, nil
 	}
 
@@ -237,6 +243,19 @@ func (s *Server) handleWidgetMove(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("move widget", "error", err)
 	}
 	http.Redirect(w, r, "/admin/widgets", http.StatusSeeOther)
+}
+
+func (s *Server) handleWidgetUpdate(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseUint(r.FormValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if err := s.widgets.Update(r.Context(), uint(id),
+		strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("config"))); err != nil {
+		s.log.Error("update widget", "error", err)
+	}
+	http.Redirect(w, r, "/admin/widgets?notice="+url.QueryEscape("已保存小工具。"), http.StatusSeeOther)
 }
 
 func (s *Server) handleWidgetDelete(w http.ResponseWriter, r *http.Request) {

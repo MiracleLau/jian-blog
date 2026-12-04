@@ -27,8 +27,8 @@
       <input type="text" name="title" maxlength="80" placeholder="使用默认标题">
     </label>
     <label class="field">
-      <span>配置（仅「链接」使用）</span>
-      <textarea name="config" rows="3" class="mono" placeholder="友邻 | https://example.com&#10;关于 | /about"></textarea>
+      <span>配置（「链接」或「自定义 HTML」）</span>
+      <textarea name="config" rows="3" class="mono" placeholder="友邻 | https://example.com&#10;关于 | /about&#10;&#10;自定义 HTML 可直接粘贴任意标签。"></textarea>
     </label>
     <div class="actions"><button type="submit" class="btn primary">添加</button></div>
   </form>
@@ -63,7 +63,25 @@
         </form>
       </div>
     </div>
-    {{if eq .Type "links"}}{{if .Config}}<pre class="widget-config mono">{{.Config}}</pre>{{end}}{{end}}
+    <details class="widget-edit">
+      <summary>编辑</summary>
+      <form method="post" action="/admin/widgets/update" class="widget-add-form">
+        <input type="hidden" name="csrf_token" value="{{$.CSRF}}">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <label class="field">
+          <span>标题</span>
+          <input type="text" name="title" value="{{.Title}}" maxlength="80" placeholder="使用默认标题">
+        </label>
+        {{if or (eq .Type "links") (eq .Type "custom")}}
+        <label class="field">
+          <span>{{if eq .Type "custom"}}HTML 内容{{else}}链接{{end}}</span>
+          <textarea name="config" rows="6" class="mono">{{.Config}}</textarea>
+          <small>{{if eq .Type "custom"}}原样输出，脚本会执行，请只粘贴可信代码。{{else}}每行一个：名称 | URL{{end}}</small>
+        </label>
+        {{end}}
+        <div class="actions"><button type="submit" class="btn small primary">保存</button></div>
+      </form>
+    </details>
   </article>
   {{end}}
 </section>

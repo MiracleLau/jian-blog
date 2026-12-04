@@ -11,6 +11,7 @@ const (
 	KindPage = "page"
 
 	FormatMarkdown = "markdown"
+	FormatHTML     = "html"
 
 	StatusDraft     = "draft"
 	StatusPublished = "published"

@@ -17,6 +17,13 @@ func tocItems(t *testing.T, raw string) []render.TOCItem {
 	return items
 }
 
+func TestPlainText(t *testing.T) {
+	got := render.PlainText(`<h2>标题</h2><p>正文 &amp; 说明</p><script>alert(1)</script>`)
+	if got != "标题正文 & 说明" {
+		t.Fatalf("plain text = %q", got)
+	}
+}
+
 func TestMarkdownRenderingAndSanitizing(t *testing.T) {
 	source := "# 标题\n\n" +
 		"## 小节\n\n" +

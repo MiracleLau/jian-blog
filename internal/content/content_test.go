@@ -270,14 +270,37 @@ func TestTagsAndSearch(t *testing.T) {
 	}
 }
 
-func TestValidation(t *testing.T) {
+func TestHTMLFormatOnlyForPages(t *testing.T) {
 	store, _, author, _ := newFixture(t)
+	ctx := context.Background()
+
+	page, err := store.Create(ctx, content.Input{
+		Kind: model.KindPage, Title: "自定义页面", Path: "/custom",
+		Format: model.FormatHTML, Markdown: "<p>原始</p>", HTML: "<p>原始</p>",
+		Status: model.StatusDraft, AuthorID: author,
+	})
+	if err != nil {
+		t.Fatalf("create html page: %v", err)
+	}
+	if page.Format != model.FormatHTML || page.HTML != "<p>原始</p>" {
+		t.Fatalf("page = %+v", page)
+	}
+	if _, err := store.Create(ctx, content.Input{
+		Kind: model.KindPost, Title: "文章", Path: "/html-post",
+		Format: model.FormatHTML, AuthorID: author,
+	}); !errors.Is(err, content.ErrInvalidInput) {
+		t.Errorf("html post error = %v", err)
+	}
+}
+
+func TestValidation(t *testing.T) {
+	store, clock, author, _ := newFixture(t)
 	ctx := context.Background()
 
 	if _, err := store.Create(ctx, input(author, "", "/x", model.StatusDraft, nil)); !errors.Is(err, content.ErrInvalidInput) {
 		t.Errorf("empty title error = %v", err)
 	}
-	future := time.Now().Add(-time.Minute)
+	future := clock.Now().Add(-time.Minute)
 	if _, err := store.Create(ctx, input(author, "定时", "/s", model.StatusScheduled, &future)); !errors.Is(err, content.ErrInvalidInput) {
 		t.Errorf("past scheduled error = %v", err)
 	}

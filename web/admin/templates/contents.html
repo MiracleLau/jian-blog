@@ -1,16 +1,17 @@
 {{define "content"}}
 <div class="page-head">
   <div>
-    <h2>文章</h2>
-    <p>共 {{.TotalAll}} 篇文章{{if ne .Total .TotalAll}} · 当前筛选 {{.Total}} 条{{end}}</p>
+    <h2>{{kindText .Kind}}</h2>
+    <p>共 {{.TotalAll}}{{if eq .Kind "page"}} 个页面{{else}} 篇文章{{end}}{{if ne .Total .TotalAll}} · 当前筛选 {{.Total}} 条{{end}}</p>
   </div>
   <div class="actions">
-    <a class="btn primary" href="/admin/contents/new">写文章</a>
+    {{if eq .Kind "page"}}<a class="btn" href="/admin/contents/new?kind=page&format=html">写 HTML 页面</a>{{end}}
+    <a class="btn primary" href="/admin/contents/new?kind={{.Kind}}">{{if eq .Kind "page"}}写页面{{else}}写文章{{end}}</a>
   </div>
 </div>
 
 <div class="stats">
-  <div class="stat"><span>全部</span><strong>{{.TotalAll}}</strong><em>文章</em></div>
+  <div class="stat"><span>全部</span><strong>{{.TotalAll}}</strong><em>{{kindText .Kind}}</em></div>
   <div class="stat"><span>已发布</span><strong>{{.Published}}</strong><em>对外可见</em></div>
   <div class="stat"><span>草稿</span><strong>{{.Drafts}}</strong><em>尚未发布</em></div>
   <div class="stat"><span>当前页</span><strong>{{.Page}}</strong><em>/ {{.TotalPages}}</em></div>
@@ -30,6 +31,7 @@
 {{if .Items}}
 <form method="post" action="/admin/contents/bulk" class="bulk-form">
   <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <input type="hidden" name="kind" value="{{.Kind}}">
   <div class="table-wrap">
     <table class="list-table">
       <thead>
@@ -67,9 +69,9 @@
 </nav>
 {{else}}
 <div class="box empty">
-  <h2>还没有文章</h2>
+  <h2>还没有{{kindText .Kind}}</h2>
   <p class="muted">从第一篇开始。</p>
-  <a class="btn primary" href="/admin/contents/new">新建文章</a>
+  <a class="btn primary" href="/admin/contents/new?kind={{.Kind}}">{{if eq .Kind "page"}}新建页面{{else}}新建文章{{end}}</a>
 </div>
 {{end}}
 {{end}}

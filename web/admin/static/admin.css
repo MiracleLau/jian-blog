@@ -425,6 +425,20 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .editor-hint { font-size: 11.5px; color: var(--faint); margin: 0 0 12px; }
 
 .vditor-holder { min-height: 420px; }
+.html-source {
+  width: 100%;
+  min-height: 480px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  padding: 14px;
+  resize: vertical;
+}
+.html-source:focus { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
 .editor-side { position: sticky; top: 0; }
 .editor-side h3 { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 400; margin: 0 0 6px; }
 .side-block { border-top: 1px solid var(--line); padding-top: 14px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -581,6 +595,11 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
   font-size: 11.5px;
   white-space: pre-wrap;
 }
+.widget-edit { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.widget-edit summary { cursor: pointer; font-size: 12px; color: var(--soft); }
+.widget-edit .widget-add-form { margin-top: 10px; }
+.widget-edit .field { display: flex; flex-direction: column; gap: 4px; }
+.widget-edit small { color: var(--faint); font-size: 11px; }
 
 /* ---------- 版本历史 ---------- */
 .revisions .small { font-size: 11px; margin: 0; color: var(--faint); }

@@ -7,7 +7,7 @@ import (
 	"gorm.io/gorm"
 )
 
-var Types = []string{"recent_posts", "categories", "tags", "links"}
+var Types = []string{"recent_posts", "categories", "tags", "links", "custom"}
 
 type Widget struct {
 	ID        uint      `gorm:"primaryKey"`
@@ -57,6 +57,13 @@ func (s *Store) Create(ctx context.Context, item Widget) (*Widget, error) {
 func (s *Store) SetEnabled(ctx context.Context, id uint, enabled bool) error {
 	return s.db.WithContext(ctx).Model(&Widget{}).Where("id = ?", id).
 		Updates(map[string]any{"enabled": enabled, "updated_at": time.Now().UTC()}).Error
+}
+
+func (s *Store) Update(ctx context.Context, id uint, title, config string) error {
+	return s.db.WithContext(ctx).Model(&Widget{}).Where("id = ?", id).
+		Updates(map[string]any{
+			"title": title, "config": config, "updated_at": time.Now().UTC(),
+		}).Error
 }
 
 func (s *Store) Move(ctx context.Context, id uint, direction int) error {

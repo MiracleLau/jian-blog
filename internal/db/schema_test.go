@@ -161,8 +161,8 @@ func TestMigrateFromPreviousVersion(t *testing.T) {
 	if err := gdb.Table("schema_migrations").Count(&versions).Error; err != nil {
 		t.Fatalf("count versions: %v", err)
 	}
-	if versions != 4 {
-		t.Errorf("migration versions = %d, want 4", versions)
+	if versions != 5 {
+		t.Errorf("migration versions = %d, want 5", versions)
 	}
 	var contents int
 	if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'contents'").
@@ -216,6 +216,17 @@ func TestMigrateKeepsP2Data(t *testing.T) {
 		VALUES ('post', 'P2 文章', '/p2', 'markdown', 'published', ?, ?, 1)`, now, now).Error; err != nil {
 		t.Fatal(err)
 	}
+	if err := gdb.Exec(`INSERT INTO tags (name, slug, created_at, updated_at) VALUES ('旧标签', 'old', ?, ?)`,
+		now, now).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := gdb.Exec("INSERT INTO content_tags (content_id, tag_id) VALUES (1, 1)").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := gdb.Exec(`INSERT INTO revisions (content_id, title, format, markdown, created_at)
+		VALUES (1, '旧版本', 'markdown', '旧正文', ?)`, now).Error; err != nil {
+		t.Fatal(err)
+	}
 	if err := gdb.Exec(`INSERT INTO theme_options (theme, key, value, updated_at)
 		VALUES ('default', 'accent', '#123456', ?)`, now).Error; err != nil {
 		t.Fatal(err)
@@ -227,6 +238,17 @@ func TestMigrateKeepsP2Data(t *testing.T) {
 	var title, accent string
 	if err := gdb.Raw("SELECT title FROM contents WHERE path = '/p2'").Scan(&title).Error; err != nil || title != "P2 文章" {
 		t.Errorf("content after upgrade = %q (%v)", title, err)
+	}
+	var revisions, links int64
+	if err := gdb.Raw("SELECT count(*) FROM revisions WHERE content_id = 1").Scan(&revisions).Error; err != nil || revisions != 1 {
+		t.Errorf("revisions after upgrade = %d (%v)", revisions, err)
+	}
+	if err := gdb.Raw("SELECT count(*) FROM content_tags WHERE content_id = 1").Scan(&links).Error; err != nil || links != 1 {
+		t.Errorf("content tags after upgrade = %d (%v)", links, err)
+	}
+	if err := gdb.Exec(`INSERT INTO contents (kind, title, path, format, status, created_at, updated_at, author_id)
+		VALUES ('page', 'HTML 页面', '/html', 'html', 'draft', ?, ?, 1)`, now, now).Error; err != nil {
+		t.Errorf("html format rejected after upgrade: %v", err)
 	}
 	if err := gdb.Raw("SELECT value FROM theme_options WHERE theme='default' AND key='accent'").Scan(&accent).Error; err != nil || accent != "#123456" {
 		t.Errorf("option after upgrade = %q (%v)", accent, err)

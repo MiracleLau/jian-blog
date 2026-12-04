@@ -6,7 +6,7 @@
   <input type="hidden" name="version" value="{{.Version}}">
 
   <div class="editor-bar">
-    <a class="back" href="/admin/contents">← 内容</a>
+    <a class="back" href="/admin/contents?kind={{.Kind}}">← 内容</a>
     <span class="doc-state">
       {{if .AutosaveURL}}<span class="autosave-state" id="autosave-state" role="status" aria-live="polite"></span>{{else}}未保存{{end}}
     </span>
@@ -30,16 +30,27 @@
       </label>
 
       {{if .IsNew}}
-      <p class="editor-hint">默认即时渲染：边写边看排版结果。</p>
+      <p class="editor-hint">{{if eq .Format "html"}}HTML 原样输出，脚本会执行，请只粘贴可信代码。{{else}}默认即时渲染：边写边看排版结果。{{end}}</p>
       {{end}}
 
-      <div id="vditor" class="vditor-holder" aria-label="Markdown 正文"></div>
-      <textarea id="markdown" name="markdown" hidden>{{.Markdown}}</textarea>
+      {{$html := and (eq .Kind "page") (eq .Format "html")}}
+      <div id="vditor" class="vditor-holder"{{if $html}} style="display:none"{{end}} aria-label="Markdown 正文"></div>
+      <textarea id="markdown" name="markdown" class="html-source mono"{{if not $html}} style="display:none"{{end}} rows="28" spellcheck="false" aria-label="正文">{{.Markdown}}</textarea>
     </div>
 
     <aside class="editor-side">
-      <h3>文章设置</h3>
+      <h3>{{if eq .Kind "page"}}页面设置{{else}}文章设置{{end}}</h3>
       <div class="side-block">
+        {{if eq .Kind "page"}}
+        <label class="field">
+          <span>正文格式</span>
+          <select name="format">
+            <option value="markdown" {{if ne .Format "html"}}selected{{end}}>Markdown</option>
+            <option value="html" {{if eq .Format "html"}}selected{{end}}>HTML</option>
+          </select>
+          <small>切换后立即切换编辑器；保存时按所选格式入库。HTML 原样输出，脚本会执行。</small>
+        </label>
+        {{end}}
         <label class="field">
           <span>状态</span>
           <select name="status">
@@ -124,8 +135,8 @@
 </form>
 {{end}}
 
+<script src="/admin/static/autosave.js?v={{.BuildVersion}}" defer></script>
 <script id="vditorIconScript" src="/admin/static/vditor/dist/js/icons/ant.js?v={{.BuildVersion}}" defer></script>
 <script src="/admin/static/vditor/dist/index.min.js?v={{.BuildVersion}}" defer></script>
 <script src="/admin/static/editor.js?v={{.BuildVersion}}" defer></script>
-<script src="/admin/static/autosave.js?v={{.BuildVersion}}" defer></script>
 {{end}}

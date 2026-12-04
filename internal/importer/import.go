@@ -188,16 +188,25 @@ func (result *Result) importContent(ctx context.Context, store *content.Store, r
 		}
 	}
 
+	format := model.FormatMarkdown
+	if kind == model.KindPage && strings.TrimSpace(meta["format"]) == model.FormatHTML {
+		format = model.FormatHTML
+	}
 	in := content.Input{
-		Kind: kind, Title: title, Path: pathValue, Format: model.FormatMarkdown,
+		Kind: kind, Title: title, Path: pathValue, Format: format,
 		Markdown: body,
 		Status:   status, PublishedAt: publishedAt, AuthorID: author.ID,
 	}
-	derived, err := render.Markdown(body)
-	if err != nil {
-		return fail("Markdown 渲染失败: " + err.Error())
+	if format == model.FormatHTML {
+		in.HTML = body
+		in.Text = render.PlainText(body)
+	} else {
+		derived, err := render.Markdown(body)
+		if err != nil {
+			return fail("Markdown 渲染失败: " + err.Error())
+		}
+		in.HTML, in.Text, in.TOCJSON = derived.HTML, derived.Text, derived.TOCJSON
 	}
-	in.HTML, in.Text, in.TOCJSON = derived.HTML, derived.Text, derived.TOCJSON
 
 	if category := strings.TrimSpace(meta["category"]); category != "" {
 		id, resolveErr := store.ResolveCategory(ctx, category)

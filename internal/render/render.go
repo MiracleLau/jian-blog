@@ -56,6 +56,14 @@ func newSanitizer() *bluemonday.Policy {
 	return p
 }
 
+var plainTextPolicy = bluemonday.StrictPolicy()
+
+// PlainText returns the visible text of an HTML fragment. It is used for search
+// and excerpts only; the fragment itself is stored and rendered unchanged.
+func PlainText(source string) string {
+	return strings.TrimSpace(html.UnescapeString(plainTextPolicy.Sanitize(source)))
+}
+
 // Markdown renders and sanitizes a Markdown document.
 func Markdown(source string) (Derived, error) {
 	raw := []byte(source)
