@@ -1,0 +1,12 @@
+<article class="article-card">
+  <div class="card-meta">
+    <time datetime="{{.Date}}" aria-label="{{.Date}}"><b>{{slice .Date 5}}</b><small>{{slice .Date 0 4}}</small></time>
+    <span class="category-label">{{if eq .Kind "page"}}页面{{else}}日志{{end}}</span>
+  </div>
+  <h3><a href="{{.Path}}">{{.Title}}</a></h3>
+  {{if .Summary}}<p>{{.Summary}}</p>{{end}}
+  <div class="article-bottom">
+    <div class="article-tags"></div>
+    <div class="article-info"><a class="read-more" href="{{.Path}}">阅读全文 →</a></div>
+  </div>
+</article>

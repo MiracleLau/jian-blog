@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+{{template "partials/marquee.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section>
+      <div class="list-tools">
+        <div class="list-tools-top">
+          <div class="section-heading">
+            <h2>{{.Title}}</h2>
+            <span class="count">{{if gt .TotalPages 1}}第 {{.Page}} / {{.TotalPages}} 页{{else}}共 {{len .Posts}} 篇{{end}}</span>
+          </div>
+          <form class="search-form" method="get" action="/search" role="search">
+            <input type="search" name="q" value="{{.Query}}" placeholder="搜索标题或正文…" aria-label="搜索文章" maxlength="100">
+            <button type="submit" aria-label="开始搜索">搜索</button>
+          </form>
+        </div>
+        <div class="list-tools-body">
+          <div class="list-tools-content">
+            <div class="filter-row">
+              <a class="filter-chip" href="/">全部文章</a>
+              <a class="filter-chip" href="/archive">归档</a>
+              <a class="filter-chip active" href="/search">搜索{{if .Query}} / {{.Query}}{{end}}</a>
+            </div>
+          </div>
+          <div class="tools-art" aria-hidden="true">
+            <img src="{{asset "img/camera.png"}}" width="176" height="122" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="article-list">
+        {{range .Posts}}{{template "partials/post-card.html" .}}{{else}}
+        <div class="empty"><b>▤</b>没有找到对应文章<p>换一个关键词，或去别的分类看看吧。</p></div>
+        {{end}}
+      </div>
+
+      {{template "partials/pagination.html" .}}
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

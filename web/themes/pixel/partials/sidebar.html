@@ -1,0 +1,49 @@
+{{$avatar := themeOption "avatar"}}
+{{if not $avatar}}{{$avatar = asset "img/default-avatar.png"}}{{end}}
+<aside class="sidebar">
+  <section class="side-card">
+    <h2 class="side-heading">站长资料 <span>PROFILE</span></h2>
+    <div class="profile">
+      <img class="profile-avatar" src="{{$avatar}}" width="64" height="64" alt="站长头像">
+      <h3>{{themeOption "author"}}</h3>
+      {{with themeOption "bio"}}<p>{{.}}</p>{{end}}
+      <p class="profile-location">{{.SiteTitle}} · EST. {{.Year}}</p>
+    </div>
+  </section>
+
+  {{with .Post}}{{if .TOC}}
+  <section class="side-card">
+    <h2 class="side-heading">本文目录 <span>CONTENTS</span></h2>
+    <div class="category-list toc-list">
+      {{range .TOC}}<a class="toc-level-{{.Level}}" href="#{{.ID}}">{{.Text}}</a>{{end}}
+    </div>
+  </section>
+  {{end}}{{end}}
+
+  {{if .Widgets}}{{with index .Widgets "sidebar"}}{{range .}}
+  <section class="side-card">
+    <h2 class="side-heading">{{.Title}} <span>{{if eq .Type "categories"}}INDEX{{else if eq .Type "tags"}}TAGS{{else if eq .Type "links"}}LINKS{{else if eq .Type "recent_posts"}}LOG{{else}}SIDE{{end}}</span></h2>
+    <div class="widget widget-{{.Type}}">{{.HTML}}</div>
+  </section>
+  {{end}}{{end}}{{end}}
+
+  <section class="side-card">
+    <h2 class="side-heading">站点导航 <span>LINKS</span></h2>
+    <div class="site-links">
+      <a href="/archive">文章归档 <span>→</span></a>
+      <a href="/search">站内搜索 <span>→</span></a>
+      <a href="/feed.xml">RSS 订阅 <span>↗</span></a>
+      <a href="/admin/">站点管理 <span>↗</span></a>
+    </div>
+  </section>
+
+  <section class="side-card">
+    <h2 class="side-heading">站点统计 <span>STATUS</span></h2>
+    <div class="station">
+      <div><span>运行状态</span><b class="online-status"><i aria-hidden="true"></i> 在线</b></div>
+      <div><span>内容更新</span><b><a href="/archive">按时间归档</a></b></div>
+      <div><span>订阅方式</span><b><a href="/feed.xml">RSS FEED ↗</a></b></div>
+      <p class="station-note">按分类、标签或关键词查找文章；新内容也可通过 RSS 订阅。</p>
+    </div>
+  </section>
+</aside>

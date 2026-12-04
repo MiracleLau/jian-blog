@@ -1,0 +1,47 @@
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="topline">
+  <div class="shell topline-inner">
+    <span><i class="online-dot"></i> 小站在线 · {{.SiteTitle}}</span>
+    <span class="top-right">文章 / 归档 / 订阅 <span class="signal">▂▄▆█</span></span>
+  </div>
+</div>
+<div class="shell">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="回到首页">
+      <picture class="site-emblem">
+        <source media="(prefers-reduced-motion: reduce)" srcset="{{asset "img/site-emblem.png"}}">
+        <img src="{{asset "img/site-emblem.gif"}}" width="80" height="80" alt="">
+      </picture>
+      <span>
+        <strong>{{.SiteTitle}}<span class="brand-period">.</span></strong>
+        <small>{{themeOption "subtitle"}}</small>
+      </span>
+    </a>
+    <a class="header-subscribe" href="/feed.xml" aria-label="订阅本站 RSS">
+      <span class="subscribe-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34">
+          <circle cx="13" cy="35" r="4" fill="#fff"/>
+          <path class="rss-wave-one" d="M12 22a14 14 0 0 1 14 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <path class="rss-wave-two" d="M12 11a25 25 0 0 1 25 25" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="subscribe-copy"><strong>订阅更新</strong><small>RSS FEED / XML</small></span>
+    </a>
+  </header>
+  {{$hasHome := false}}{{$hasArchive := false}}{{$hasSearch := false}}
+  {{range .Menu}}
+    {{if eq .URL "/"}}{{$hasHome = true}}{{end}}
+    {{if eq .URL "/archive"}}{{$hasArchive = true}}{{end}}
+    {{if eq .URL "/search"}}{{$hasSearch = true}}{{end}}
+  {{end}}
+  <nav class="main-nav" aria-label="主导航">
+    <div class="nav-links">
+      {{if not $hasHome}}<a href="/"><span>⌂</span> 首页</a>{{end}}
+      {{if not $hasArchive}}<a href="/archive"><span>◷</span> 归档</a>{{end}}
+      {{if not $hasSearch}}<a href="/search"><span>⌕</span> 搜索</a>{{end}}
+      {{range .Menu}}
+      <a href="{{.URL}}"{{if .Active}} class="active" aria-current="page"{{end}}><span>›</span> {{.Title}}</a>
+      {{range .Children}}<a href="{{.URL}}"><span>·</span> {{.Title}}</a>{{end}}
+      {{end}}
+    </div>
+  </nav>

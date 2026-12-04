@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+{{template "partials/marquee.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <div class="breadcrumb">
+      <a href="/">首页</a><span>/</span>
+      {{with .Post.Category}}<a href="/category/{{.Slug}}">{{.Name}}</a>{{else}}未分类{{end}}<span>/</span>正文
+    </div>
+    <article class="page-panel article-detail">
+      <div class="eyebrow">日志正文 / ARTICLE</div>
+      <h1>{{.Post.Title}}</h1>
+      <div class="article-meta">
+        {{if .Post.Date}}<time datetime="{{.Post.Date}}">{{.Post.Date}}</time>{{end}}
+        <span class="meta-author">作者：{{themeOption "author"}}</span>
+        {{if .Post.ReadingTime}}<span class="meta-views">阅读：约 {{.Post.ReadingTime}} 分钟</span>{{end}}
+      </div>
+      <div class="article-content">{{.Content}}</div>
+      <div class="detail-bottom">
+        <div class="article-tags">{{range .Post.Tags}}<a href="/tag/{{.Slug}}"># {{.Name}}</a>{{end}}</div>
+        <a class="button small" href="/">← 返回列表</a>
+      </div>
+    </article>
+    <p class="end-note"><a href="/archive">文章归档</a> · <a href="/feed.xml">订阅更新 RSS ↗</a></p>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

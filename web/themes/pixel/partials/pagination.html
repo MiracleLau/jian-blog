@@ -1,0 +1,9 @@
+{{if or .PrevURL .NextURL}}
+<nav class="pagination" aria-label="分页">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">← 上一页</a>{{else}}<span class="pager-off">← 上一页</span>{{end}}
+  <span class="pager-count">第 {{.Page}} / {{.TotalPages}} 页</span>
+  {{if .NextURL}}<a href="{{.NextURL}}">下一页 →</a>{{else}}<span class="pager-off">下一页 →</span>{{end}}
+</nav>
+{{else}}
+<p class="end-note">本次共列出 {{len .Posts}} 篇日志 · <a href="/archive">查看归档 →</a></p>
+{{end}}

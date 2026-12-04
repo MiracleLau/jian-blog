@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+{{template "partials/marquee.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <div class="breadcrumb"><a href="/">首页</a><span>/</span>页面</div>
+    <article class="page-panel article-detail">
+      <div class="eyebrow">独立页面 / PAGE</div>
+      <h1>{{.Post.Title}}</h1>
+      {{if .Post.Date}}
+      <div class="article-meta"><time datetime="{{.Post.Date}}">{{.Post.Date}}</time></div>
+      {{end}}
+      <div class="article-content">{{.Content}}</div>
+      <div class="detail-bottom">
+        <a class="button small" href="/">← 返回首页</a>
+      </div>
+    </article>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>
