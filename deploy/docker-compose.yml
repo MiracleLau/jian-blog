@@ -1,10 +1,10 @@
 services:
   blog:
+    image: ghcr.io/miraclelau/jian-blog:${VERSION:-latest}
     build:
       context: ..
       args:
-        VERSION: ${VERSION:-dev}
-    image: myblog:${VERSION:-dev}
+        VERSION: ${VERSION:-latest}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8917:8917"

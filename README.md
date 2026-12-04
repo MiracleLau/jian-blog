@@ -81,7 +81,7 @@ make build
 
 - [UI 设计规范](./docs/design.md)：默认主题、后台、编辑器的视觉与交互规则
 - [技术方案](./docs/plan.md)：架构、数据模型、内容流程、路由、里程碑
-- [部署](./docs/deploy.md)：Docker、systemd、Caddy/Nginx、备份 cron
+- [部署](./docs/deploy.md)：Docker（GHCR 镜像）、systemd、Caddy/Nginx、备份 cron
 - [发布检查表](./docs/release.md)：版本、回归、tag
 - [Markdown 导入](./docs/import.md)：front matter、媒体本地化、冲突策略与报告
 - [主题系统规范](./docs/themes.md)：WordPress 式完整主题包、模板层级、主题选项、菜单、小工具、子主题

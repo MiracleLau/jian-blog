@@ -20,12 +20,34 @@
 
 ## Docker
 
+镜像发布在 `ghcr.io/miraclelau/jian-blog`，支持 `linux/amd64` 和 `linux/arm64`。推送 `v*` 标签会触发 `.github/workflows/release.yml` 自动构建，`latest` 跟随最新正式版本。
+
 ```bash
 # 首次准备可写目录（distroless nonroot 的 uid/gid 是 65532）
 mkdir -p data themes
 sudo chown -R 65532:65532 data themes
 
 export BLOG_SECRET="$(openssl rand -base64 32)"
+docker compose -f deploy/docker-compose.yml pull
+docker compose -f deploy/docker-compose.yml up -d
+```
+
+如果 GHCR 包还是私有的，先登录，或在包设置里把可见性改为 public：
+
+```bash
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u <你的 GitHub 用户名> --password-stdin
+```
+
+指定版本或升级：
+
+```bash
+VERSION=v1.0.0 docker compose -f deploy/docker-compose.yml pull
+VERSION=v1.0.0 docker compose -f deploy/docker-compose.yml up -d
+```
+
+从源码本地构建（不拉取镜像）：
+
+```bash
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
