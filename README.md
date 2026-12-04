@@ -19,7 +19,7 @@
 
 ### Docker（推荐）
 
-镜像发布在 `ghcr.io/miraclelau/jian-blog`，提供 `linux/amd64` 与 `linux/arm64`。
+镜像发布在 `ghcr.io/miraclelau/jian-blog`，提供 `linux/amd64`。
 
 ```bash
 mkdir -p data themes

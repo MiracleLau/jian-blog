@@ -20,7 +20,7 @@
 
 ## Docker
 
-镜像发布在 `ghcr.io/miraclelau/jian-blog`，支持 `linux/amd64` 和 `linux/arm64`。推送 `v*` 标签会触发 `.github/workflows/release.yml` 自动构建，`latest` 跟随最新正式版本。
+镜像发布在 `ghcr.io/miraclelau/jian-blog`，仅提供 `linux/amd64`。推送 `v*` 标签会触发 `.github/workflows/release.yml` 自动构建，`latest` 跟随最新正式版本。
 
 ```bash
 # 首次准备可写目录（distroless nonroot 的 uid/gid 是 65532）
