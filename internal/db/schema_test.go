@@ -1,12 +1,10 @@
 package db
 
 import (
-	"strings"
 	"testing"
 	"time"
 
 	"myblog/internal/model"
-	"myblog/migrations"
 
 	"gorm.io/gorm"
 )
@@ -126,135 +124,38 @@ func TestContentSchemaConstraints(t *testing.T) {
 		t.Error("menu item without content or url accepted")
 	}
 }
-
-func TestMigrateFromPreviousVersion(t *testing.T) {
-	dir := t.TempDir()
-	gdb, err := Open(dir)
-	if err != nil {
-		t.Fatalf("open: %v", err)
+func TestMergedSchema(t *testing.T) {
+	gdb := openSchema(t)
+	tables := []string{
+		"users", "sessions", "settings", "categories", "contents", "tags",
+		"content_tags", "redirects", "revisions", "media", "menus",
+		"menu_items", "theme_options", "widgets",
 	}
-	defer Close(gdb)
-
-	if err := gdb.Exec(createMigrationsTable).Error; err != nil {
-		t.Fatalf("create schema_migrations: %v", err)
-	}
-	body, err := migrations.FS.ReadFile("0001_init.sql")
-	if err != nil {
-		t.Fatalf("read 0001: %v", err)
-	}
-	for _, stmt := range splitSQL(string(body)) {
-		if err := gdb.Exec(stmt).Error; err != nil {
-			t.Fatalf("apply 0001: %v", err)
+	for _, table := range tables {
+		var count int
+		if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?", table).
+			Scan(&count).Error; err != nil || count != 1 {
+			t.Errorf("table %s missing (%v)", table, err)
 		}
 	}
-	if err := gdb.Exec(
-		"INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
-		"0001_init", time.Now().UTC(),
-	).Error; err != nil {
-		t.Fatalf("record 0001: %v", err)
+
+	var theme string
+	if err := gdb.Raw("SELECT value FROM settings WHERE key = 'active_theme'").Scan(&theme).Error; err != nil || theme != "default" {
+		t.Errorf("active_theme = %q (%v)", theme, err)
 	}
 
-	if err := Migrate(gdb); err != nil {
-		t.Fatalf("upgrade migration: %v", err)
-	}
-	var versions int64
-	if err := gdb.Table("schema_migrations").Count(&versions).Error; err != nil {
-		t.Fatalf("count versions: %v", err)
-	}
-	if versions != 5 {
-		t.Errorf("migration versions = %d, want 5", versions)
-	}
-	var contents int
-	if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'contents'").
-		Scan(&contents).Error; err != nil || contents != 1 {
-		t.Errorf("contents table missing after upgrade (%v)", err)
-	}
-	var themeOptions int
-	if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'theme_options'").
-		Scan(&themeOptions).Error; err != nil || themeOptions != 1 {
-		t.Errorf("theme_options table missing after upgrade (%v)", err)
-	}
-	var widgets int
-	if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'widgets'").
-		Scan(&widgets).Error; err != nil || widgets != 1 {
-		t.Errorf("widgets table missing after upgrade (%v)", err)
-	}
-}
-
-func TestMigrateKeepsP2Data(t *testing.T) {
-	dir := t.TempDir()
-	gdb, err := Open(dir)
-	if err != nil {
-		t.Fatalf("open: %v", err)
-	}
-	defer Close(gdb)
-	if err := gdb.Exec(createMigrationsTable).Error; err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"0001_init.sql", "0002_content.sql", "0003_theme_options.sql"} {
-		body, err := migrations.FS.ReadFile(name)
-		if err != nil {
-			t.Fatalf("read %s: %v", name, err)
-		}
-		for _, stmt := range splitSQL(string(body)) {
-			if err := gdb.Exec(stmt).Error; err != nil {
-				t.Fatalf("apply %s: %v", name, err)
-			}
-		}
-		version := strings.TrimSuffix(name, ".sql")
-		if err := gdb.Exec("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
-			version, time.Now().UTC()).Error; err != nil {
-			t.Fatalf("record %s: %v", name, err)
-		}
-	}
+	user := createTestUser(t, gdb)
 	now := time.Now().UTC()
-	if err := gdb.Exec("INSERT INTO users (username, password_hash, created_at, updated_at) VALUES ('p2', 'x', ?, ?)",
-		now, now).Error; err != nil {
-		t.Fatal(err)
-	}
 	if err := gdb.Exec(`INSERT INTO contents (kind, title, path, format, status, created_at, updated_at, author_id)
-		VALUES ('post', 'P2 文章', '/p2', 'markdown', 'published', ?, ?, 1)`, now, now).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := gdb.Exec(`INSERT INTO tags (name, slug, created_at, updated_at) VALUES ('旧标签', 'old', ?, ?)`,
-		now, now).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := gdb.Exec("INSERT INTO content_tags (content_id, tag_id) VALUES (1, 1)").Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := gdb.Exec(`INSERT INTO revisions (content_id, title, format, markdown, created_at)
-		VALUES (1, '旧版本', 'markdown', '旧正文', ?)`, now).Error; err != nil {
-		t.Fatal(err)
+		VALUES ('page', 'HTML 页面', '/html', 'html', 'draft', ?, ?, ?)`, now, now, user.ID).Error; err != nil {
+		t.Errorf("html format rejected: %v", err)
 	}
 	if err := gdb.Exec(`INSERT INTO theme_options (theme, key, value, updated_at)
 		VALUES ('default', 'accent', '#123456', ?)`, now).Error; err != nil {
-		t.Fatal(err)
+		t.Errorf("theme option insert: %v", err)
 	}
-
-	if err := Migrate(gdb); err != nil {
-		t.Fatalf("upgrade: %v", err)
-	}
-	var title, accent string
-	if err := gdb.Raw("SELECT title FROM contents WHERE path = '/p2'").Scan(&title).Error; err != nil || title != "P2 文章" {
-		t.Errorf("content after upgrade = %q (%v)", title, err)
-	}
-	var revisions, links int64
-	if err := gdb.Raw("SELECT count(*) FROM revisions WHERE content_id = 1").Scan(&revisions).Error; err != nil || revisions != 1 {
-		t.Errorf("revisions after upgrade = %d (%v)", revisions, err)
-	}
-	if err := gdb.Raw("SELECT count(*) FROM content_tags WHERE content_id = 1").Scan(&links).Error; err != nil || links != 1 {
-		t.Errorf("content tags after upgrade = %d (%v)", links, err)
-	}
-	if err := gdb.Exec(`INSERT INTO contents (kind, title, path, format, status, created_at, updated_at, author_id)
-		VALUES ('page', 'HTML 页面', '/html', 'html', 'draft', ?, ?, 1)`, now, now).Error; err != nil {
-		t.Errorf("html format rejected after upgrade: %v", err)
-	}
-	if err := gdb.Raw("SELECT value FROM theme_options WHERE theme='default' AND key='accent'").Scan(&accent).Error; err != nil || accent != "#123456" {
-		t.Errorf("option after upgrade = %q (%v)", accent, err)
-	}
-	var widgets int
-	if err := gdb.Raw("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='widgets'").Scan(&widgets).Error; err != nil || widgets != 1 {
-		t.Errorf("widgets table missing (%v)", err)
+	var versions int64
+	if err := gdb.Table("schema_migrations").Count(&versions).Error; err != nil || versions != 1 {
+		t.Errorf("migration versions = %d (%v), want 1", versions, err)
 	}
 }
