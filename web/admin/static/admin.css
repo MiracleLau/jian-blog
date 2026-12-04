@@ -351,8 +351,8 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 
 /* ---------- 登录 / 安装 ---------- */
-.auth-body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
-.auth-card { width: 100%; max-width: 380px; border: 1px solid var(--line); border-radius: 6px; padding: 32px; background: var(--paper); }
+.auth-body { min-height: 100vh; min-height: 100dvh; display: flex; padding: 24px; background: var(--paper); }
+.auth-card { width: 100%; max-width: 380px; margin: auto; border: 1px solid var(--line); border-radius: 6px; padding: 32px; background: var(--paper); }
 .auth-brand { display: inline-block; margin-bottom: 20px; font-family: var(--font-serif); font-size: 19px; letter-spacing: 0.04em; color: var(--ink); }
 .auth-brand:hover { text-decoration: none; }
 .auth-title { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
