@@ -23,7 +23,7 @@
       <a href="/admin/menus" class="{{if eq .Active "menus"}}active{{end}}"><b>单</b><span class="nav-label">菜单</span></a>
       <a href="/admin/widgets" class="{{if eq .Active "widgets"}}active{{end}}"><b>具</b><span class="nav-label">小工具</span></a>
       <a href="/admin/backup" class="{{if eq .Active "backup"}}active{{end}}"><b>备</b><span class="nav-label">备份</span></a>
-      <span class="soon"><b>设</b><span class="nav-label">设置</span></span>
+      <a href="/admin/settings" class="{{if eq .Active "settings"}}active{{end}}"><b>设</b><span class="nav-label">设置</span></a>
     </nav>
     <div class="rail-foot">
       {{if .User}}<span class="avatar" aria-hidden="true">{{printf "%.1s" .User.Username}}</span>{{end}}

@@ -84,6 +84,15 @@ func (s *Server) siteTitle(r *http.Request) string {
 	return title
 }
 
+func (s *Server) siteDescription(r *http.Request) string {
+	description, err := s.settings.Get(r.Context(), "site_description", "")
+	if err != nil {
+		s.log.Error("read site description", "error", err)
+		return ""
+	}
+	return description
+}
+
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	pageNo := 1
 	if raw := r.PathValue("n"); raw != "" {
@@ -117,8 +126,9 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data := publicData{
-		SiteTitle:  s.siteTitle(r),
-		Canonical:  s.cfg.BaseURL + "/",
+		SiteTitle:   s.siteTitle(r),
+		Description: s.siteDescription(r),
+		Canonical:   s.cfg.BaseURL + "/",
 		Year:       time.Now().Year(),
 		Version:    version.Version,
 		Page:       result.Page,

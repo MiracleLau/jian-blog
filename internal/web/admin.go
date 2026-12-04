@@ -42,6 +42,7 @@ var adminTemplates = map[string]string{
 	"menus":      "layout",
 	"widgets":    "layout",
 	"backup":     "layout",
+	"settings":   "layout",
 	"notfound":   "layout",
 }
 

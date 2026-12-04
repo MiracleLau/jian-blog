@@ -1,0 +1,30 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h2>设置</h2>
+    <p>站点的基础信息，会显示在前台标题和搜索引擎摘要中。</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/" target="_blank" rel="noopener">查看站点</a>
+  </div>
+</div>
+
+<form method="post" action="/admin/settings" class="box">
+  <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+  <div class="form">
+    <label class="field">
+      <span>站点名称</span>
+      <input type="text" name="site_title" value="{{.SiteTitle}}" required maxlength="60" autocomplete="off">
+      <small>显示在浏览器标题、页头、页脚和 RSS 中，最多 60 个字符。</small>
+    </label>
+    <label class="field">
+      <span>站点描述</span>
+      <textarea name="site_description" rows="3" maxlength="200">{{.SiteDescription}}</textarea>
+      <small>用于首页与列表页的 meta description，留空则不输出描述。</small>
+    </label>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn primary">保存设置</button>
+  </div>
+</form>
+{{end}}

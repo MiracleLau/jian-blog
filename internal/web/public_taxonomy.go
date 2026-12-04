@@ -175,8 +175,9 @@ func (s *Server) renderTaxonomy(w http.ResponseWriter, r *http.Request, kind str
 
 func (s *Server) publicListData(r *http.Request, result contentstore.ListResult, totalPages int, title string) publicData {
 	data := publicData{
-		SiteTitle:  s.siteTitle(r),
-		Title:      title,
+		SiteTitle:   s.siteTitle(r),
+		Title:       title,
+		Description: s.siteDescription(r),
 		Year:       time.Now().Year(),
 		Version:    version.Version,
 		Page:       result.Page,

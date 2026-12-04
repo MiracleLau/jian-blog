@@ -119,6 +119,8 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /admin/login", s.guestOnly(s.handleLoginPost))
 	mux.HandleFunc("POST /admin/logout", s.requireAuth(s.handleLogout))
 	mux.HandleFunc("GET /admin/{$}", s.requireAuth(s.handleDashboard))
+	mux.HandleFunc("GET /admin/settings", s.requireAuth(s.handleSettingsPage))
+	mux.HandleFunc("POST /admin/settings", s.requireAuth(s.handleSettingsSave))
 	mux.HandleFunc("GET /admin/backup", s.requireAuth(s.handleBackupPage))
 	mux.HandleFunc("GET /admin/backup/download", s.requireAuth(s.handleBackupDownload))
 	mux.HandleFunc("GET /admin/backup/export", s.requireAuth(s.handleMarkdownExport))
