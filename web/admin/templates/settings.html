@@ -27,4 +27,56 @@
     <button type="submit" class="btn primary">保存设置</button>
   </div>
 </form>
+
+<div class="box">
+  <h3>两步验证</h3>
+  <p>启用后，登录时需要在密码之外再输入验证器 App 中的 6 位验证码。</p>
+  {{if .TOTPEnabled}}
+  <p>当前已启用。关闭需要再次输入登录密码。</p>
+  <form method="post" action="/admin/settings/totp/disable" class="form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label class="field">
+      <span>登录密码</span>
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn">关闭两步验证</button>
+    </div>
+  </form>
+  {{else if .TOTPSetupSecret}}
+  <p>在验证器 App 中手动添加账户，输入下面的密钥，然后填入生成的验证码。</p>
+  <label class="field">
+    <span>密钥</span>
+    <code class="totp-secret">{{.TOTPSetupSecret}}</code>
+  </label>
+  <label class="field">
+    <span>otpauth 地址</span>
+    <code class="totp-secret">{{.TOTPSetupURI}}</code>
+  </label>
+  <form method="post" action="/admin/settings/totp/enable" class="form">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <label class="field">
+      <span>验证码</span>
+      <input type="text" name="code" required autocomplete="one-time-code"
+        inputmode="numeric" pattern="[0-9 ]{6,8}" maxlength="8" placeholder="123456">
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn primary">验证并启用</button>
+    </div>
+  </form>
+  <form method="post" action="/admin/settings/totp/cancel">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <div class="actions">
+      <button type="submit" class="btn">取消</button>
+    </div>
+  </form>
+  {{else}}
+  <form method="post" action="/admin/settings/totp/start">
+    <input type="hidden" name="csrf_token" value="{{.CSRF}}">
+    <div class="actions">
+      <button type="submit" class="btn">启用两步验证</button>
+    </div>
+  </form>
+  {{end}}
+</div>
 {{end}}

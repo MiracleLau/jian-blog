@@ -150,6 +150,11 @@ func (s *Server) handleLoginPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.limiter.Reset(key)
+	if user.TOTPSecret != "" {
+		s.setTOTPPending(w, &user)
+		http.Redirect(w, r, "/admin/login/totp?next="+url.QueryEscape(next), http.StatusSeeOther)
+		return
+	}
 	if err := s.sessions.Create(r.Context(), w, r, &user); err != nil {
 		s.log.Error("create session", "error", err)
 		s.renderLogin(w, r, http.StatusInternalServerError, next, "登录失败，请重试。")

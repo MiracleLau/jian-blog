@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"strings"
 
+	"myblog/internal/auth"
+
 	"gorm.io/gorm"
 )
 
@@ -12,6 +14,9 @@ type settingsPage struct {
 	adminPage
 	SiteTitle       string
 	SiteDescription string
+	TOTPEnabled     bool
+	TOTPSetupSecret string
+	TOTPSetupURI    string
 }
 
 func (s *Server) handleSettingsPage(w http.ResponseWriter, r *http.Request) {
@@ -56,6 +61,16 @@ func (s *Server) buildSettingsPage(r *http.Request) settingsPage {
 	}
 	if page.SiteDescription, err = s.settings.Get(r.Context(), "site_description", ""); err != nil {
 		s.log.Error("read site description", "error", err)
+	}
+	if user, _, ok := auth.FromContext(r.Context()); ok && user.TOTPSecret != "" {
+		page.TOTPEnabled = true
+	} else if pending, err := s.settings.Get(r.Context(), totpPendingSetting, ""); err == nil && pending != "" {
+		page.TOTPSetupSecret = pending
+		account := "admin"
+		if user, _, ok := auth.FromContext(r.Context()); ok {
+			account = user.Username
+		}
+		page.TOTPSetupURI = auth.TOTPURI(totpIssuer, account, pending)
 	}
 	return page
 }

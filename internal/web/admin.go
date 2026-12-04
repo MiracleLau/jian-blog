@@ -23,6 +23,7 @@ type adminPage struct {
 	ThemeVersion string
 	SiteTitle    string
 	Next         string
+	TOTP         bool
 }
 
 type adminRenderer struct {
