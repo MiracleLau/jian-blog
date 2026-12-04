@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section class="page-panel error-panel">
+      <div class="eyebrow">CONNECTION LOST / 404</div>
+      <h2>小站暂时没有这一页</h2>
+      <p>可能是地址写错了，也可能它已经被移走。</p>
+      <a class="button" href="/">← 回到首页</a>
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

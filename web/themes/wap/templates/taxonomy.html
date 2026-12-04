@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section class="page-panel">
+      <div class="eyebrow">COLLECTION</div>
+      <h1>{{.Title}}</h1>
+      <p class="muted">{{if gt .TotalPages 1}}第 {{.Page}} / {{.TotalPages}} 页，共 {{len .Posts}} 篇。{{else}}共 {{len .Posts}} 篇记录。{{end}}</p>
+
+      <div class="article-list">
+        {{range .Posts}}{{template "partials/post-card.html" .}}{{else}}
+        <div class="empty"><b>▤</b>这个栏目还没有文章<p>换个栏目，或去归档看看。</p></div>
+        {{end}}
+      </div>
+
+      {{template "partials/pagination.html" .}}
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

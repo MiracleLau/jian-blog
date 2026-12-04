@@ -1,0 +1,93 @@
+[theme]
+name = "WAP 笔记"
+slug = "wap"
+version = "1.0.0"
+author = "myblog"
+description = "米白底、灰绿配色、像素图形的 WAP 时代个人小站风格。"
+screenshot = ""
+requires = ">=0.1.0"
+
+[supports]
+featured_image = true
+excerpt = true
+toc = true
+reading_time = true
+page_templates = true
+dark_mode = false
+
+[menus]
+primary = "主导航"
+footer = "页脚导航"
+
+[widget_areas]
+sidebar = "侧边栏"
+
+[options.subtitle]
+type = "text"
+label = "站点头衔"
+default = "PIXEL NOTES / EST. 2026"
+description = "显示在站名下方的小字"
+
+[options.welcome_title]
+type = "text"
+label = "首页欢迎标题"
+default = "生活很慢，"
+description = "首页欢迎框的大标题前半句"
+
+[options.welcome_accent]
+type = "text"
+label = "首页欢迎标题强调"
+default = "文字很长。"
+description = "紧接在欢迎标题后面，使用绿色强调"
+
+[options.welcome_text]
+type = "text"
+label = "首页欢迎语"
+default = "记录生活、分享见闻，收藏互联网的小小温度。"
+description = "首页欢迎框标题下方的说明"
+
+[options.author]
+type = "text"
+label = "站长昵称"
+default = "站长"
+description = "侧栏资料卡显示"
+
+[options.bio]
+type = "textarea"
+label = "个人介绍"
+default = "一个安静的角落，用来写点东西。"
+description = "侧栏资料卡显示，留空则隐藏"
+
+[options.avatar]
+type = "image"
+label = "头像地址"
+default = ""
+description = "站内路径或 http(s) 链接，留空使用像素头像"
+
+[options.show_icp]
+type = "checkbox"
+label = "显示 ICP 备案"
+default = false
+
+[options.icp]
+type = "text"
+label = "ICP 备案号"
+default = ""
+description = "例如：京ICP备12345678号"
+
+[options.show_police]
+type = "checkbox"
+label = "显示公安备案"
+default = false
+
+[options.police]
+type = "text"
+label = "公安备案号"
+default = ""
+description = "例如：京公网安备11010102000000号"
+
+[options.police_url]
+type = "text"
+label = "公安备案查询链接"
+default = ""
+description = "HTTPS 完整地址，留空指向备案系统首页"

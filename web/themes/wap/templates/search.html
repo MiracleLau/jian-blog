@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section class="page-panel">
+      <div class="eyebrow">SEARCH THE LITTLE WEB</div>
+      <h1>{{if .Query}}搜索 / {{.Query}}{{else}}站内搜索{{end}}</h1>
+      <p class="muted">{{if gt .TotalPages 1}}第 {{.Page}} / {{.TotalPages}} 页，共 {{len .Posts}} 篇。{{else if .Query}}找到 {{len .Posts}} 篇相关文章。{{else}}输入关键词，翻阅这里记录过的事。{{end}}</p>
+      <form class="search-form" method="get" action="/search" role="search">
+        <input type="search" name="q" value="{{.Query}}" placeholder="搜索标题、正文、分类或标签…" aria-label="搜索文章" maxlength="100">
+        <button type="submit" aria-label="开始搜索">⌕</button>
+      </form>
+
+      <div class="article-list">
+        {{range .Posts}}{{template "partials/post-card.html" .}}{{else}}
+        <div class="empty"><b>▤</b>没有找到对应文章<p>换一个关键词，或去别的分类看看吧。</p></div>
+        {{end}}
+      </div>
+
+      {{template "partials/pagination.html" .}}
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

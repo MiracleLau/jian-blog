@@ -1,0 +1,53 @@
+{{$avatar := themeOption "avatar"}}
+<aside class="sidebar">
+  <section class="side-card">
+    <h2 class="side-heading">关于这个小站 <span>ABOUT</span></h2>
+    <div class="profile">
+      {{if $avatar}}
+      <img class="profile-avatar" src="{{$avatar}}" width="60" height="60" alt="站长头像">
+      {{else}}
+      <div class="avatar"><div class="pixel-face"></div></div>
+      {{end}}
+      <h3>{{themeOption "author"}}</h3>
+      {{with themeOption "bio"}}<p>{{.}}</p>{{end}}
+      <div class="profile-location">⌖ SOMEWHERE ON THE INTERNET</div>
+    </div>
+  </section>
+
+  {{with .Post}}{{if .TOC}}
+  <section class="side-card">
+    <h2 class="side-heading">本文目录 <span>CONTENTS</span></h2>
+    <div class="category-list toc-list">
+      {{range .TOC}}<a class="toc-level-{{.Level}}" href="#{{.ID}}">{{.Text}}</a>{{end}}
+    </div>
+  </section>
+  {{end}}{{end}}
+
+  {{if .Widgets}}{{with index .Widgets "sidebar"}}{{range .}}
+  <section class="side-card widget-{{.Type}}">
+    <h2 class="side-heading">{{.Title}} <span>{{if eq .Type "categories"}}CATEGORIES{{else if eq .Type "tags"}}TAGS{{else if eq .Type "links"}}LINKS{{else if eq .Type "recent_posts"}}NOTES{{else}}SIDE{{end}}</span></h2>
+    {{.HTML}}
+  </section>
+  {{end}}{{end}}{{end}}
+
+  <section class="side-card">
+    <h2 class="side-heading">站内导航 <span>LINKS</span></h2>
+    <div class="site-links">
+      <a href="/">首页 <span>⌂</span></a>
+      <a href="/archive">文章归档 <span>→</span></a>
+      <a href="/search">站内搜索 <span>⌕</span></a>
+      <a href="/feed.xml">RSS 订阅 <span>↗</span></a>
+    </div>
+  </section>
+
+  <section class="side-card">
+    <h2 class="side-heading">小站状态 <span>STATUS</span></h2>
+    <div class="station">
+      <div><span>运行状态</span><b>● 一切安好</b></div>
+      <div><span>内容更新</span><b><a href="/archive">按时间翻阅</a></b></div>
+      <div><span>订阅方式</span><b><a href="/feed.xml">RSS FEED ↗</a></b></div>
+      <p class="station-note">这里没有算法，也没有热搜。<br>只有一些值得被记住的小事。</p>
+    </div>
+  </section>
+  <div class="little-note">[ small web, big heart. ]</div>
+</aside>

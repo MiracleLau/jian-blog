@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section class="welcome">
+      <div class="eyebrow">HELLO, WORLD_</div>
+      <h1>{{themeOption "welcome_title"}}<span>{{themeOption "welcome_accent"}}</span></h1>
+      <p>{{themeOption "welcome_text"}}</p>
+      <div class="pixel-flower" aria-hidden="true"><i class="petals"></i><i class="center"></i><i class="stem"></i><i class="leaf"></i></div>
+      <div class="welcome-bottom">
+        <span>▸ 记录日常</span>
+        <span>▸ 分享热爱</span>
+        <span>▸ 保持好奇</span>
+        <span><b>♡</b> JUST BE YOURSELF</span>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h2>最新文章</h2>
+        <span class="count">{{if gt .TotalPages 1}}第 {{.Page}} / {{.TotalPages}} 页{{else}}{{len .Posts}} NOTES IN TOTAL{{end}}</span>
+      </div>
+      <form class="search-form" method="get" action="/search" role="search">
+        <input type="search" name="q" placeholder="搜索文章，找一点你感兴趣的…" aria-label="搜索文章" maxlength="100">
+        <button type="submit" aria-label="开始搜索">⌕</button>
+      </form>
+      <div class="filter-row">
+        <a class="filter-chip active" href="/">全部文章</a>
+        <a class="filter-chip" href="/archive">归档</a>
+        <a class="filter-chip" href="/search">搜索</a>
+        {{range .Menu}}
+        {{if and (ne .URL "/") (ne .URL "/archive") (ne .URL "/search")}}
+        <a class="filter-chip" href="{{.URL}}">{{.Title}}</a>
+        {{end}}
+        {{end}}
+      </div>
+
+      <div class="article-list">
+        {{range .Posts}}{{template "partials/post-card.html" .}}{{else}}
+        <div class="empty"><b>▤</b>这里还是一张空白纸<p>进入后台，开始写下第一篇。</p></div>
+        {{end}}
+      </div>
+
+      {{template "partials/pagination.html" .}}
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

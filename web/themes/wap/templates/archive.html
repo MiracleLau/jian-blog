@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+{{template "partials/head.html" .}}
+</head>
+<body>
+{{template "partials/header.html" .}}
+
+<div class="page-grid">
+  <div class="main-column">
+    <section class="page-panel">
+      <div class="eyebrow">THE ARCHIVE</div>
+      <h1>时间留下的脚印</h1>
+      <p class="muted">{{if gt .TotalPages 1}}第 {{.Page}} / {{.TotalPages}} 页，按发布时间排列。{{else}}按发布时间排列。{{end}}</p>
+      {{$year := ""}}
+      {{range .Posts}}
+        {{$y := slice .Date 0 4}}
+        {{if ne $y $year}}{{$year = $y}}
+        <h2 class="archive-year">{{$y}} <span class="muted">/ 那时的记录</span></h2>
+        {{end}}
+        <div class="archive-row">
+          <time datetime="{{.Date}}">{{slice .Date 5}}</time>
+          <a href="{{.Path}}">{{.Title}}</a>
+        </div>
+      {{else}}
+        <div class="empty"><b>▤</b>故事还没有开始<p>发布后的文章会出现在这里。</p></div>
+      {{end}}
+
+      {{template "partials/pagination.html" .}}
+    </section>
+  </div>
+  {{template "partials/sidebar.html" .}}
+</div>
+
+{{template "partials/footer.html" .}}
+</body>
+</html>

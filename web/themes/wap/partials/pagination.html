@@ -1,0 +1,9 @@
+{{if or .PrevURL .NextURL}}
+<nav class="pagination" aria-label="分页">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">←</a>{{else}}<span class="pager-off">←</span>{{end}}
+  <span class="pager-count">第 {{.Page}} / {{.TotalPages}} 页</span>
+  {{if .NextURL}}<a href="{{.NextURL}}">→</a>{{else}}<span class="pager-off">→</span>{{end}}
+</nav>
+{{else}}
+<p class="end-note">— 暂时写到这里，下次见 —</p>
+{{end}}

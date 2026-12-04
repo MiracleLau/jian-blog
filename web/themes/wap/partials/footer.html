@@ -1,0 +1,23 @@
+  </main>
+  <footer class="site-footer">
+    <div class="footer-first">
+      <span><a href="/" class="footer-logo">▣ {{.SiteTitle}}</a> &nbsp; / &nbsp; 一个小小的互联网角落</span>
+      <div class="footer-badges"><span>WAP INSPIRED</span><span>HANDCRAFTED</span><span>NO ALGORITHM</span></div>
+    </div>
+    <div>© {{.Year}} {{.SiteTitle}} · 用文字记录，用心生活。 <a href="/admin/">[ 管理入口 ]</a></div>
+    <div class="footer-links">
+      <a href="/feed.xml">RSS 订阅</a>
+      <a href="/archive">文章归档</a>
+      <a href="/search">站内搜索</a>
+      {{range .FooterMenu}}<a href="{{.URL}}">{{.Title}}</a>{{end}}
+    </div>
+    {{$icp := themeOption "icp"}}{{$police := themeOption "police"}}{{$policeURL := themeOption "police_url"}}
+    {{if and (themeOption "show_icp") $icp}}
+    <div class="beian"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{$icp}}</a></div>
+    {{end}}
+    {{if and (themeOption "show_police") $police}}
+    <div class="beian"><a href="{{if $policeURL}}{{$policeURL}}{{else}}https://beian.mps.gov.cn/{{end}}" target="_blank" rel="noopener noreferrer">◇ {{$police}}</a></div>
+    {{end}}
+    <div>你来过，这里就多了一点温度。 <span class="footer-star">✳</span></div>
+  </footer>
+</div>
