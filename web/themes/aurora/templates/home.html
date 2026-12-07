@@ -11,7 +11,7 @@
   <section class="aurora-hero">
     <p class="aurora-kicker">最近更新</p>
     <h1>{{.SiteTitle}}</h1>
-    <p class="aurora-lead">把日子写成可以回看的段落。</p>
+    {{if .SiteSubtitle}}<p class="aurora-lead">{{.SiteSubtitle}}</p>{{end}}
   </section>
   {{end}}
 

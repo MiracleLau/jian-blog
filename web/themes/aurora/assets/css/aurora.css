@@ -156,6 +156,8 @@ a { color: inherit; }
   cursor: pointer;
 }
 
+.aurora-error { color: #a4513a; font-size: 13px; margin: 12px 0 0; }
+
 .aurora-missing { padding-top: 90px; text-align: center; }
 
 .aurora-foot {

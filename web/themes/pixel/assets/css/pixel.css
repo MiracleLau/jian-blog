@@ -372,3 +372,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-
   .site-footer .footer-links { justify-content: flex-start; }
   .topline .top-right { display: none; }
 }
+
+.unlock-form { max-width: 360px; }

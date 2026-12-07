@@ -30,3 +30,5 @@
 .article-detail .article-meta { padding-bottom: 20px; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
 .footer-star { color: #87956f; }
 .category-list a span:only-child { background: none; color: inherit; padding: 0; }
+
+.unlock-form { max-width: 360px; }

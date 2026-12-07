@@ -14,7 +14,7 @@
       </picture>
       <span>
         <strong>{{.SiteTitle}}<span class="brand-period">.</span></strong>
-        <small>{{themeOption "subtitle"}}</small>
+        <small>{{if .SiteSubtitle}}{{.SiteSubtitle}}{{else}}{{themeOption "subtitle"}}{{end}}</small>
       </span>
     </a>
     <a class="header-subscribe" href="/feed.xml" aria-label="订阅本站 RSS">

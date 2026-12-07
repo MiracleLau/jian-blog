@@ -16,7 +16,7 @@
       </span>
       <span>
         <strong>{{.SiteTitle}}<span class="brand-period">.</span></strong>
-        <small>{{themeOption "subtitle"}}</small>
+        <small>{{if .SiteSubtitle}}{{.SiteSubtitle}}{{else}}{{themeOption "subtitle"}}{{end}}</small>
       </span>
     </a>
     <div class="header-note">在快节奏的世界，<br>留一块慢下来的地方。<span class="tiny-star">✳</span></div>

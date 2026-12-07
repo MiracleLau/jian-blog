@@ -24,7 +24,7 @@ sidebar = "侧边栏"
 type = "text"
 label = "站点头衔"
 default = "PERSONAL LOG / WEB INDEX"
-description = "显示在站名下方的小字"
+description = "站点副标题为空时显示在站名下方"
 
 [options.author]
 type = "text"
