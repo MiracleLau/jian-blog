@@ -155,7 +155,7 @@ func TestMergedSchema(t *testing.T) {
 		t.Errorf("theme option insert: %v", err)
 	}
 	var versions int64
-	if err := gdb.Table("schema_migrations").Count(&versions).Error; err != nil || versions != 1 {
-		t.Errorf("migration versions = %d (%v), want 1", versions, err)
+	if err := gdb.Table("schema_migrations").Count(&versions).Error; err != nil || versions != 2 {
+		t.Errorf("migration versions = %d (%v), want 2", versions, err)
 	}
 }

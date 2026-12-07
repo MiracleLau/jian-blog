@@ -41,7 +41,7 @@
         {{range .Items}}
         <tr>
           <td class="cell-check"><input type="checkbox" name="ids" value="{{.ID}}" aria-label="选择 {{.Title}}"></td>
-          <td class="cell-title"><a href="/admin/contents/{{.ID}}/edit">{{.Title}}</a>{{if .Pinned}} <span class="pin">置顶</span>{{end}}</td>
+          <td class="cell-title"><a href="/admin/contents/{{.ID}}/edit">{{.Title}}</a>{{if .Pinned}} <span class="pin">置顶</span>{{end}}{{if eq .Visibility "password"}} <span class="pin">密码</span>{{end}}{{if eq .Visibility "private"}} <span class="pin">仅自己</span>{{end}}</td>
           <td><span class="status status-{{.Status}}">{{statusText .Status}}</span></td>
           <td class="cell-path">{{.Path}}</td>
           <td class="muted">{{shortDate .UpdatedAt}}</td>

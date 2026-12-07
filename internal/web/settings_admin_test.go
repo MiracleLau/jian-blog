@@ -18,9 +18,13 @@ func TestSettingsPage(t *testing.T) {
 	if !strings.Contains(body, "测试博客") {
 		t.Error("settings page missing current site title")
 	}
+	if !strings.Contains(body, `name="site_subtitle"`) || !strings.Contains(body, "一个安静的角落，用来写点东西。") {
+		t.Error("settings page missing subtitle default")
+	}
 
 	resp = e.request(t, http.MethodPost, "/admin/settings", e.form(t, map[string]string{
 		"site_title":       "新名字",
+		"site_subtitle":    "自定义副标题",
 		"site_description": "一个测试站点",
 	}))
 	readBody(t, resp)
@@ -30,7 +34,8 @@ func TestSettingsPage(t *testing.T) {
 
 	resp = e.request(t, http.MethodGet, "/", nil)
 	body = readBody(t, resp)
-	if !strings.Contains(body, "新名字") || !strings.Contains(body, `content="一个测试站点"`) {
+	if !strings.Contains(body, "新名字") || !strings.Contains(body, "自定义副标题") ||
+		!strings.Contains(body, `content="一个测试站点"`) {
 		t.Errorf("home page missing saved settings")
 	}
 

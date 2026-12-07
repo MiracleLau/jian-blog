@@ -196,6 +196,8 @@ func (result *Result) importContent(ctx context.Context, store *content.Store, r
 		Kind: kind, Title: title, Path: pathValue, Format: format,
 		Markdown: body,
 		Status:   status, PublishedAt: publishedAt, AuthorID: author.ID,
+		Visibility:   meta["visibility"],
+		PasswordHash: meta["password_hash"],
 	}
 	if format == model.FormatHTML {
 		in.HTML = body

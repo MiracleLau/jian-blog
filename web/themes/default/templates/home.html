@@ -10,7 +10,7 @@
   <section class="intro">
     <p class="eyebrow">最近</p>
     <h1>{{.SiteTitle}}</h1>
-    <p class="lead">一个安静的角落，用来写点东西。</p>
+    {{if .SiteSubtitle}}<p class="lead">{{.SiteSubtitle}}</p>{{end}}
   </section>
 
   {{if .Posts}}

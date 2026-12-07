@@ -51,6 +51,8 @@ type editorPage struct {
 	TagNames        string
 	Status          string
 	PublishValue    string
+	Visibility      string
+	HasPassword     bool
 	Format          string
 	Markdown        string
 	Pinned          bool
@@ -80,6 +82,8 @@ type contentForm struct {
 	TagNames     string
 	Status       string
 	PublishValue string
+	Visibility   string
+	Password     string
 	Format       string
 	Markdown     string
 	Pinned       bool
@@ -215,7 +219,7 @@ func (s *Server) handleContentCreate(w http.ResponseWriter, r *http.Request) {
 		s.admin.render(w, http.StatusBadRequest, "editor", page)
 		return
 	}
-	in, warnings, err := s.deriveInput(r.Context(), form, user.ID)
+	in, warnings, err := s.deriveInput(r.Context(), form, user.ID, nil)
 	for _, warning := range warnings {
 		s.log.Warn("render content", "warning", warning)
 	}
@@ -275,7 +279,7 @@ func (s *Server) handleContentUpdate(w http.ResponseWriter, r *http.Request) {
 		s.admin.render(w, http.StatusBadRequest, "editor", page)
 		return
 	}
-	in, warnings, err := s.deriveInput(r.Context(), form, existing.AuthorID)
+	in, warnings, err := s.deriveInput(r.Context(), form, existing.AuthorID, existing)
 	for _, warning := range warnings {
 		s.log.Warn("render content", "warning", warning)
 	}
@@ -316,7 +320,7 @@ func (s *Server) handleContentPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
-	s.renderContent(w, r, item)
+	s.renderContent(w, r, item, true)
 }
 
 func (s *Server) handleRevisionRestore(w http.ResponseWriter, r *http.Request) {
@@ -349,6 +353,7 @@ func (s *Server) handleRevisionRestore(w http.ResponseWriter, r *http.Request) {
 		Markdown: rev.Markdown, Summary: item.Summary,
 		Cover: item.Cover, Status: item.Status, PublishedAt: item.PublishedAt,
 		Pinned: item.Pinned, Template: item.Template, MetaJSON: item.MetaJSON,
+		Visibility: item.Visibility, PasswordHash: item.PasswordHash,
 		AuthorID: item.AuthorID, Version: atoi64(r.FormValue("version")),
 	}
 	page := s.editorPageFromContent(r, item)
@@ -465,6 +470,8 @@ func (s *Server) parseContentForm(r *http.Request) (contentForm, error) {
 		TagNames:     strings.TrimSpace(r.FormValue("tags")),
 		Status:       r.FormValue("status"),
 		PublishValue: strings.TrimSpace(r.FormValue("published_at")),
+		Visibility:   r.FormValue("visibility"),
+		Password:     r.FormValue("password"),
 		Format:       r.FormValue("format"),
 		Markdown:     r.FormValue("markdown"),
 		Pinned:       r.FormValue("pinned") != "",
@@ -487,7 +494,7 @@ func (s *Server) parseContentForm(r *http.Request) (contentForm, error) {
 	return form, nil
 }
 
-func (s *Server) deriveInput(ctx context.Context, form contentForm, authorID uint) (contentstore.Input, []string, error) {
+func (s *Server) deriveInput(ctx context.Context, form contentForm, authorID uint, existing *model.Content) (contentstore.Input, []string, error) {
 	format := form.Format
 	if format == "" {
 		format = model.FormatMarkdown
@@ -501,11 +508,29 @@ func (s *Server) deriveInput(ctx context.Context, form contentForm, authorID uin
 		Cover:       form.Cover,
 		Status:      form.Status,
 		PublishedAt: form.PublishedAt,
+		Visibility:  publicVisibility(form.Visibility),
 		Pinned:      form.Pinned,
 		AuthorID:    authorID,
 		Template:    form.Template,
 		SetTemplate: true,
 		Version:     form.Version,
+	}
+	if in.Visibility == model.VisibilityPassword {
+		switch {
+		case form.Password != "":
+			if n := len([]rune(form.Password)); n < 6 || n > 128 {
+				return in, nil, fmt.Errorf("%w: 文章密码需要 6–128 个字符", contentstore.ErrInvalidInput)
+			}
+			hash, err := auth.HashPassword(form.Password)
+			if err != nil {
+				return in, nil, err
+			}
+			in.PasswordHash = hash
+		case existing != nil && existing.Visibility == model.VisibilityPassword && existing.PasswordHash != "":
+			in.PasswordHash = existing.PasswordHash
+		default:
+			return in, nil, fmt.Errorf("%w: 密码文章需要设置密码", contentstore.ErrInvalidInput)
+		}
 	}
 	if form.CategoryID > 0 {
 		var category model.Category
@@ -562,6 +587,8 @@ func (s *Server) editorPageFromContent(r *http.Request, item *model.Content) edi
 		Summary:      item.Summary,
 		Cover:        item.Cover,
 		Status:       item.Status,
+		Visibility:   publicVisibility(item.Visibility),
+		HasPassword:  item.PasswordHash != "",
 		Format:       item.Format,
 		Markdown:     item.Markdown,
 		Pinned:       item.Pinned,
@@ -634,6 +661,7 @@ func (s *Server) editorPageFromForm(r *http.Request, form contentForm, isNew boo
 		TagNames:     form.TagNames,
 		Status:       form.Status,
 		PublishValue: form.PublishValue,
+		Visibility:   publicVisibility(form.Visibility),
 		Format:       format,
 		Markdown:     form.Markdown,
 		Pinned:       form.Pinned,
@@ -663,6 +691,15 @@ func splitTagNames(raw string) []string {
 	})
 }
 
+func publicVisibility(value string) string {
+	switch value {
+	case model.VisibilityPassword, model.VisibilityPrivate:
+		return value
+	default:
+		return model.VisibilityPublic
+	}
+}
+
 func contentErrorMessage(err error) (int, string) {
 	switch {
 	case errors.Is(err, contentstore.ErrPathInUse):
@@ -681,6 +718,9 @@ func contentErrorMessage(err error) (int, string) {
 }
 
 func renderErrorMessage(err error) string {
+	if errors.Is(err, contentstore.ErrInvalidInput) {
+		return strings.TrimPrefix(err.Error(), contentstore.ErrInvalidInput.Error()+": ")
+	}
 	return "内容无法渲染：" + err.Error()
 }
 
@@ -745,6 +785,7 @@ func (s *Server) handleContentAutosave(w http.ResponseWriter, r *http.Request) {
 		Summary: existing.Summary, Cover: existing.Cover, Status: existing.Status,
 		PublishedAt: existing.PublishedAt, Pinned: existing.Pinned,
 		Template: existing.Template, MetaJSON: existing.MetaJSON,
+		Visibility: existing.Visibility, PasswordHash: existing.PasswordHash,
 		AuthorID: existing.AuthorID, Version: atoi64(r.FormValue("version")),
 	}
 	in.Markdown = r.FormValue("markdown")

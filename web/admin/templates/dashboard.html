@@ -14,7 +14,7 @@
   <div class="box">
     <h2>站点</h2>
     <p class="big">{{.SiteTitle}}</p>
-    <p class="muted">一个安静的角落，用来写点东西。</p>
+    {{if .SiteSubtitle}}<p class="muted">{{.SiteSubtitle}}</p>{{end}}
   </div>
   <div class="box">
     <h2>主题</h2>

@@ -161,12 +161,12 @@ func (s *Server) handleTOTPStart(w http.ResponseWriter, r *http.Request) {
 	secret, err := auth.GenerateTOTPSecret()
 	if err != nil {
 		s.log.Error("generate totp secret", "error", err)
-		s.renderSettingsError(w, r, "", "", "无法生成密钥，请重试。")
+		s.renderSettingsError(w, r, "", "", "", "无法生成密钥，请重试。")
 		return
 	}
 	if err := s.settings.Set(r.Context(), totpPendingSetting, secret); err != nil {
 		s.log.Error("save pending totp", "error", err)
-		s.renderSettingsError(w, r, "", "", "保存失败，请重试。")
+		s.renderSettingsError(w, r, "", "", "", "保存失败，请重试。")
 		return
 	}
 	http.Redirect(w, r, "/admin/settings?notice="+url.QueryEscape("请输入验证器中的验证码完成启用。"), http.StatusSeeOther)
@@ -185,16 +185,16 @@ func (s *Server) handleTOTPEnable(w http.ResponseWriter, r *http.Request) {
 	}
 	pending, err := s.settings.Get(r.Context(), totpPendingSetting, "")
 	if err != nil || pending == "" {
-		s.renderSettingsError(w, r, "", "", "启用已过期，请重新开始。")
+		s.renderSettingsError(w, r, "", "", "", "启用已过期，请重新开始。")
 		return
 	}
 	if !auth.VerifyTOTP(pending, r.FormValue("code"), time.Now()) {
-		s.renderSettingsError(w, r, "", "", "验证码不正确，请检查验证器后重试。")
+		s.renderSettingsError(w, r, "", "", "", "验证码不正确，请检查验证器后重试。")
 		return
 	}
 	if err := s.db.WithContext(r.Context()).Model(user).Update("totp_secret", pending).Error; err != nil {
 		s.log.Error("enable totp", "error", err)
-		s.renderSettingsError(w, r, "", "", "保存失败，请重试。")
+		s.renderSettingsError(w, r, "", "", "", "保存失败，请重试。")
 		return
 	}
 	s.deleteTOTPPending(r)
@@ -208,12 +208,12 @@ func (s *Server) handleTOTPDisable(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !auth.VerifyPassword(r.FormValue("password"), user.PasswordHash) {
-		s.renderSettingsError(w, r, "", "", "密码不正确，未关闭两步验证。")
+		s.renderSettingsError(w, r, "", "", "", "密码不正确，未关闭两步验证。")
 		return
 	}
 	if err := s.db.WithContext(r.Context()).Model(user).Update("totp_secret", "").Error; err != nil {
 		s.log.Error("disable totp", "error", err)
-		s.renderSettingsError(w, r, "", "", "保存失败，请重试。")
+		s.renderSettingsError(w, r, "", "", "", "保存失败，请重试。")
 		return
 	}
 	s.deleteTOTPPending(r)

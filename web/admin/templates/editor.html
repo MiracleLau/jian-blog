@@ -60,6 +60,21 @@
           </select>
         </label>
         <label class="field">
+          <span>可见性</span>
+          <select name="visibility">
+            <option value="public" {{if eq .Visibility "public"}}selected{{end}}>公开</option>
+            <option value="password" {{if eq .Visibility "password"}}selected{{end}}>密码访问</option>
+            <option value="private" {{if eq .Visibility "private"}}selected{{end}}>仅自己可见</option>
+          </select>
+          <small>密码访问和仅自己可见的内容不会出现在首页、搜索、RSS 和站点地图中。</small>
+        </label>
+        <label class="field">
+          <span>文章密码</span>
+          <input type="password" name="password" autocomplete="new-password"
+                 placeholder="{{if .HasPassword}}已设置，留空保持不变{{else}}选择密码访问时填写{{end}}">
+          <small>6–128 个字符；留空表示保持原密码。</small>
+        </label>
+        <label class="field">
           <span>发布时间</span>
           <input type="datetime-local" name="published_at" value="{{.PublishValue}}">
           <small>已发布留空则用当前时间；定时必须填未来时间。</small>

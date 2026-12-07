@@ -22,6 +22,7 @@ type adminPage struct {
 	ThemeName    string
 	ThemeVersion string
 	SiteTitle    string
+	SiteSubtitle string
 	Next         string
 	TOTP         bool
 }

@@ -92,6 +92,14 @@ func frontMatter(ctx context.Context, gdb *gorm.DB, item model.Content) string {
 	fmt.Fprintf(&b, "status: %s\n", item.Status)
 	fmt.Fprintf(&b, "date: %s\n", date)
 	fmt.Fprintf(&b, "format: %s\n", item.Format)
+	visibility := item.Visibility
+	if visibility == "" {
+		visibility = model.VisibilityPublic
+	}
+	fmt.Fprintf(&b, "visibility: %s\n", visibility)
+	if item.Visibility == model.VisibilityPassword && item.PasswordHash != "" {
+		fmt.Fprintf(&b, "password_hash: %q\n", item.PasswordHash)
+	}
 	if category.Name != "" {
 		fmt.Fprintf(&b, "category: %q\n", category.Name)
 	}

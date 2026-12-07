@@ -181,6 +181,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 	page := s.adminPage(r, "仪表盘", "dashboard")
 	page.SiteTitle = s.siteTitle(r)
+	page.SiteSubtitle = s.siteSubtitle(r)
 	page.Notice = strings.TrimSpace(r.URL.Query().Get("notice"))
 	if th := s.themes.Current(); th != nil {
 		page.ThemeName = th.Manifest.Theme.Name

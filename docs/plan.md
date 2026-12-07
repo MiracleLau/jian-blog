@@ -158,7 +158,7 @@ myblog/
 
 **settings**
 
-- key/value：站点名、描述、base URL、时区、每页数量、默认路径规则、当前主题、首页模式、RSS 全文/摘要等。
+- key/value：站点名、副标题、描述、base URL、时区、每页数量、默认路径规则、当前主题、首页模式、RSS 全文/摘要等。
 
 **contents**
 
@@ -170,6 +170,8 @@ myblog/
 - `markdown`、`html`、`text`、`toc_json`（旧 `blocks_json` 列保留但不再使用）
 - `summary`、`cover`
 - `status`：draft / published / scheduled
+- `visibility`：public / password / private
+- `password_hash`：密码文章的 argon2id 哈希，可空
 - `published_at`、`created_at`、`updated_at`、`deleted_at`
 - `pinned`、`views`
 - `category_id`（可空）

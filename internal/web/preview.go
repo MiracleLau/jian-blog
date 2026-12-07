@@ -48,5 +48,5 @@ func (s *Server) handleSignedPreview(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Cache-Control", "no-store")
-	s.renderContent(w, r, item)
+	s.renderContent(w, r, item, true)
 }

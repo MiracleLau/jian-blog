@@ -18,6 +18,11 @@
       <small>显示在浏览器标题、页头、页脚和 RSS 中，最多 60 个字符。</small>
     </label>
     <label class="field">
+      <span>站点副标题</span>
+      <input type="text" name="site_subtitle" value="{{.SiteSubtitle}}" maxlength="200" autocomplete="off">
+      <small>显示在首页介绍中，主题可用 .SiteSubtitle 读取；留空则不显示。</small>
+    </label>
+    <label class="field">
       <span>站点描述</span>
       <textarea name="site_description" rows="3" maxlength="200">{{.SiteDescription}}</textarea>
       <small>用于首页与列表页的 meta description，留空则不输出描述。</small>

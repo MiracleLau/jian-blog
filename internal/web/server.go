@@ -106,6 +106,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /tag/{slug}", s.handleTag)
 	mux.HandleFunc("GET /preview/{id}", s.handleSignedPreview)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("POST /unlock/{id}", s.handleUnlock)
 	mux.HandleFunc("GET /feed.xml", s.handleFeed)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)

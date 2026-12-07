@@ -109,6 +109,7 @@ description = "宽屏、无侧栏"
 | 标签 | `tag-{slug}.html` → `tag.html` → `taxonomy.html` → `archive.html` → `index.html` |
 | 归档 | `archive.html` → `index.html` |
 | 搜索 | `search.html` → `index.html` |
+| 密码文章 | `password.html` → 内置密码页 |
 | 404 | `404.html` → 内置错误页 |
 
 - `{slug}` 是内容/分类/标签的 slug，不是完整路径。
@@ -122,26 +123,30 @@ description = "宽屏、无侧栏"
 
 ```go
 type ThemeData struct {
-    SiteTitle   string
-    Title       string
-    Description string
-    Canonical   string
-    Year        int
-    Version     string
-    Content     template.HTML // 文章/页面正文，已清洗
-    Post        *Post          // 文章或页面
-    Posts       []Post         // 列表页
-    Menu        []NavItem      // 主导航
-    FooterMenu  []NavItem      // 页脚导航
-    Page        int
-    TotalPages  int
-    PrevURL     string
-    NextURL     string
-    Query       string         // 搜索关键词
-    JSONLD      template.JS    // 文章结构化数据
-    Nonce       string         // CSP nonce，供内联脚本/JSON-LD 使用
-    Options     map[string]any // 主题选项
-    Widgets     map[string][]Widget
+    SiteTitle    string
+    SiteSubtitle string          // 后台「站点副标题」
+    Title        string
+    Description  string
+    Canonical    string
+    Year         int
+    Version      string
+    Content      template.HTML // 文章/页面正文，已清洗
+    Post         *Post          // 文章或页面
+    Posts        []Post         // 列表页
+    Menu         []NavItem      // 主导航
+    FooterMenu   []NavItem      // 页脚导航
+    Page         int
+    TotalPages   int
+    PrevURL      string
+    NextURL      string
+    Query        string         // 搜索关键词
+    JSONLD       template.JS    // 文章结构化数据
+    Nonce        string         // CSP nonce，供内联脚本/JSON-LD 使用
+    CSRF         string         // 表单 CSRF token，密码页使用
+    ContentID    uint           // 当前内容 ID，密码页提交使用
+    Error        string         // 密码页错误提示
+    Options      map[string]any // 主题选项
+    Widgets      map[string][]Widget
 }
 ```
 

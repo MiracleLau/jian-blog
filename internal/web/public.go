@@ -22,27 +22,32 @@ import (
 )
 
 type publicData struct {
-	SiteTitle   string
-	Title       string
-	Description string
-	Canonical   string
-	Year        int
-	Version     string
-	Content     template.HTML
-	Post        *themePost
-	Posts       []themePost
-	Menu        []themeNavItem
-	FooterMenu  []themeNavItem
-	Page        int
-	TotalPages  int
-	PrevURL     string
-	NextURL     string
-	Query       string
-	JSONLD      template.JS
-	Nonce       string
-	Options     map[string]any
-	Widgets     map[string][]themeWidget
-	RawHTML     bool
+	SiteTitle    string
+	SiteSubtitle string
+	Title        string
+	Description  string
+	Canonical    string
+	Year         int
+	Version      string
+	Content      template.HTML
+	Post         *themePost
+	Posts        []themePost
+	Menu         []themeNavItem
+	FooterMenu   []themeNavItem
+	Page         int
+	TotalPages   int
+	PrevURL      string
+	NextURL      string
+	Query        string
+	JSONLD       template.JS
+	Nonce        string
+	CSRF         string
+	ContentID    uint
+	Error        string
+	Status       int
+	Options      map[string]any
+	Widgets      map[string][]themeWidget
+	RawHTML      bool
 }
 
 type themeNavItem struct {
@@ -83,6 +88,17 @@ func (s *Server) siteTitle(r *http.Request) string {
 		return "我的博客"
 	}
 	return title
+}
+
+const defaultSiteSubtitle = "一个安静的角落，用来写点东西。"
+
+func (s *Server) siteSubtitle(r *http.Request) string {
+	subtitle, err := s.settings.Get(r.Context(), "site_subtitle", defaultSiteSubtitle)
+	if err != nil {
+		s.log.Error("read site subtitle", "error", err)
+		return defaultSiteSubtitle
+	}
+	return subtitle
 }
 
 func (s *Server) siteDescription(r *http.Request) string {
@@ -130,11 +146,11 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		SiteTitle:   s.siteTitle(r),
 		Description: s.siteDescription(r),
 		Canonical:   s.cfg.BaseURL + "/",
-		Year:       time.Now().Year(),
-		Version:    version.Version,
-		Page:       result.Page,
-		TotalPages: totalPages,
-		Posts:      make([]themePost, 0, len(result.Items)),
+		Year:        time.Now().Year(),
+		Version:     version.Version,
+		Page:        result.Page,
+		TotalPages:  totalPages,
+		Posts:       make([]themePost, 0, len(result.Items)),
 	}
 	for i := range result.Items {
 		data.Posts = append(data.Posts, s.themePost(&result.Items[i]))
@@ -154,7 +170,7 @@ func (s *Server) handleCatchAll(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		item, lookupErr := s.content.PublishedByPath(r.Context(), normalized)
 		if lookupErr == nil {
-			s.renderContent(w, r, item)
+			s.renderContent(w, r, item, false)
 			return
 		}
 		if !errors.Is(lookupErr, contentstore.ErrNotFound) {
@@ -172,7 +188,10 @@ func (s *Server) handleCatchAll(w http.ResponseWriter, r *http.Request) {
 	s.handleNotFound(w, r)
 }
 
-func (s *Server) renderContent(w http.ResponseWriter, r *http.Request, item *model.Content) {
+func (s *Server) renderContent(w http.ResponseWriter, r *http.Request, item *model.Content, bypass bool) {
+	if !s.gateContent(w, r, item, bypass) {
+		return
+	}
 	slug := path.Base(item.Path)
 	var candidates []string
 	if item.Kind == model.KindPage {
@@ -245,6 +264,8 @@ func (s *Server) renderThemeCandidates(w http.ResponseWriter, r *http.Request, c
 	if data.FooterMenu == nil {
 		data.FooterMenu = s.navMenu(r, "footer")
 	}
+	data.SiteSubtitle = s.siteSubtitle(r)
+	data.CSRF = csrfToken(r)
 	data.Nonce = nonceFromContext(r.Context())
 	options := map[string]any{}
 	if s.options != nil && len(th.Manifest.Options) > 0 {
@@ -298,10 +319,15 @@ func (s *Server) renderThemeCandidates(w http.ResponseWriter, r *http.Request, c
 		body = injectPreviewBar(body, r, previewing)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if previewing != "" {
-		w.Header().Set("Cache-Control", "no-store")
-	} else {
-		w.Header().Set("Cache-Control", "no-cache")
+	if w.Header().Get("Cache-Control") == "" {
+		if previewing != "" {
+			w.Header().Set("Cache-Control", "no-store")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
+	}
+	if data.Status != 0 {
+		w.WriteHeader(data.Status)
 	}
 	_, _ = w.Write(body)
 }
@@ -515,11 +541,13 @@ func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
 	th := s.requestTheme(r)
 	if th != nil && th.HasTemplate("404") {
 		data := publicData{
-			SiteTitle: s.siteTitle(r),
-			Title:     "404",
-			Year:      time.Now().Year(),
-			Version:   version.Version,
-			Nonce:     nonceFromContext(r.Context()),
+			SiteTitle:    s.siteTitle(r),
+			SiteSubtitle: s.siteSubtitle(r),
+			Title:        "404",
+			Year:         time.Now().Year(),
+			Version:      version.Version,
+			Nonce:        nonceFromContext(r.Context()),
+			CSRF:         csrfToken(r),
 		}
 		body, err := th.Render("404", data)
 		if err == nil {

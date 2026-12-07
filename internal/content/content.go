@@ -45,6 +45,9 @@ type Input struct {
 	Cover    string
 	Status   string
 
+	Visibility   string
+	PasswordHash string
+
 	PublishedAt *time.Time
 	Pinned      bool
 	CategoryID  *uint
@@ -172,7 +175,8 @@ func (s *Store) GetByPath(ctx context.Context, path string) (*model.Content, err
 	return &item, nil
 }
 
-// PublishedByPath returns content that readers may see at this moment.
+// PublishedByPath returns content published at this moment, including
+// password and private items. Callers enforce their access rules.
 func (s *Store) PublishedByPath(ctx context.Context, path string) (*model.Content, error) {
 	now := s.now().UTC()
 	var item model.Content
@@ -253,7 +257,8 @@ func (s *Store) filtered(filter ListFilter, now time.Time) *gorm.DB {
 		query = query.Where("(title LIKE ? OR text LIKE ?)", like, like)
 	}
 	if filter.PublishedOnly {
-		query = query.Where(visibleClause, now, now)
+		query = query.Where(visibleClause, now, now).
+			Where("(visibility = ? OR visibility = '')", model.VisibilityPublic)
 	}
 	return query
 }
@@ -284,25 +289,32 @@ func (s *Store) build(in Input, now time.Time) (*model.Content, error) {
 	}
 
 	item := &model.Content{
-		Kind:       in.Kind,
-		Title:      title,
-		Path:       path,
-		Format:     in.Format,
-		Markdown:   in.Markdown,
-		HTML:       in.HTML,
-		Text:       in.Text,
-		TOCJSON:    in.TOCJSON,
-		Summary:    in.Summary,
-		Cover:      in.Cover,
-		Status:     in.Status,
-		Pinned:     in.Pinned,
-		CategoryID: in.CategoryID,
-		Template:   in.Template,
-		MetaJSON:   in.MetaJSON,
-		AuthorID:   in.AuthorID,
+		Kind:         in.Kind,
+		Title:        title,
+		Path:         path,
+		Format:       in.Format,
+		Markdown:     in.Markdown,
+		HTML:         in.HTML,
+		Text:         in.Text,
+		TOCJSON:      in.TOCJSON,
+		Summary:      in.Summary,
+		Cover:        in.Cover,
+		Status:       in.Status,
+		Visibility:   normalizeVisibility(in.Visibility),
+		PasswordHash: in.PasswordHash,
+		Pinned:       in.Pinned,
+		CategoryID:   in.CategoryID,
+		Template:     in.Template,
+		MetaJSON:     in.MetaJSON,
+		AuthorID:     in.AuthorID,
 	}
 	if item.Status == "" {
 		item.Status = model.StatusDraft
+	}
+	if item.Visibility != model.VisibilityPassword {
+		item.PasswordHash = ""
+	} else if item.PasswordHash == "" {
+		return nil, fmt.Errorf("%w: 密码文章需要设置密码", ErrInvalidInput)
 	}
 	if err := applyPublish(item, in, now); err != nil {
 		return nil, err
@@ -337,6 +349,21 @@ func (s *Store) apply(existing model.Content, in Input, now time.Time) (model.Co
 	updated.Summary = in.Summary
 	updated.Cover = in.Cover
 	updated.Status = in.Status
+	if in.Visibility != "" {
+		updated.Visibility = normalizeVisibility(in.Visibility)
+	} else {
+		updated.Visibility = normalizeVisibility(updated.Visibility)
+	}
+	if updated.Visibility == model.VisibilityPassword {
+		if in.PasswordHash != "" {
+			updated.PasswordHash = in.PasswordHash
+		}
+		if updated.PasswordHash == "" {
+			return model.Content{}, fmt.Errorf("%w: 密码文章需要设置密码", ErrInvalidInput)
+		}
+	} else {
+		updated.PasswordHash = ""
+	}
 	updated.Pinned = in.Pinned
 	if in.SetCategory || in.CategoryID != nil {
 		updated.CategoryID = in.CategoryID
@@ -355,6 +382,15 @@ func (s *Store) apply(existing model.Content, in Input, now time.Time) (model.Co
 		return model.Content{}, err
 	}
 	return updated, nil
+}
+
+func normalizeVisibility(value string) string {
+	switch value {
+	case model.VisibilityPassword, model.VisibilityPrivate:
+		return value
+	default:
+		return model.VisibilityPublic
+	}
 }
 
 func applyPublish(item *model.Content, in Input, now time.Time) error {

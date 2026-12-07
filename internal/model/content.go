@@ -16,6 +16,10 @@ const (
 	StatusDraft     = "draft"
 	StatusPublished = "published"
 	StatusScheduled = "scheduled"
+
+	VisibilityPublic   = "public"
+	VisibilityPassword = "password"
+	VisibilityPrivate  = "private"
 )
 
 type Content struct {
@@ -31,6 +35,9 @@ type Content struct {
 	Summary  string `gorm:"not null;default:''"`
 	Cover    string `gorm:"not null;default:''"`
 	Status   string `gorm:"not null;default:draft"` // draft / published / scheduled
+
+	Visibility   string `gorm:"not null;default:public"` // public / password / private
+	PasswordHash string `gorm:"not null;default:''"`
 
 	PublishedAt *time.Time
 	CreatedAt   time.Time      `gorm:"not null"`

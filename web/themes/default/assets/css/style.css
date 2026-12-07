@@ -210,6 +210,34 @@ a:hover { color: var(--accent); }
   cursor: pointer;
 }
 
+/* ---------- 密码文章 ---------- */
+.unlock-form { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+.unlock-form label { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-sans); font-size: 13px; color: var(--soft); }
+.unlock-form input {
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+}
+.unlock-form input:focus { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
+.unlock-form button {
+  align-self: flex-start;
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--paper);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.form-error { color: var(--accent); font-family: var(--font-sans); font-size: 13px; margin: 0; }
+
 /* ---------- 阅读页 ---------- */
 .wrap.reading {
   max-width: 1040px;
