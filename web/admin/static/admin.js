@@ -130,7 +130,7 @@
     if (empty) empty.hidden = rows(list).length > 0;
   }
 
-  function addRow(list) {
+  function addRow(list, title, url) {
     var key = list.dataset.menu;
     var row = document.createElement("li");
     row.className = "menu-row";
@@ -146,10 +146,22 @@
       '<button type="button" data-indent="1" aria-label="降为子菜单" title="降为子菜单">→</button>' +
       '<button type="button" data-remove aria-label="删除这一项" title="删除">×</button>' +
       "</div>";
+    if (title) row.querySelector('input[name$="_title"]').value = title;
+    if (url) row.querySelector('input[name$="_url"]').value = url;
     list.appendChild(row);
     sync(list);
     row.querySelector('input[name$="_title"]').focus();
   }
+
+  form.addEventListener("change", function (event) {
+    var select = event.target.closest("[data-quick-add]");
+    if (!select) return;
+    var option = select.selectedOptions[0];
+    if (!option || !option.value) return;
+    var list = form.querySelector('.menu-list[data-menu="' + select.dataset.quickAdd + '"]');
+    if (list) addRow(list, option.dataset.title, option.dataset.url);
+    select.selectedIndex = 0;
+  });
 
   form.addEventListener("click", function (event) {
     var add = event.target.closest("[data-add-menu]");

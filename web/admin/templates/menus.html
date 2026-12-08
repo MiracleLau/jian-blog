@@ -13,7 +13,27 @@
     <section class="box">
       <div class="menu-head">
         <h2>主导航</h2>
-        <button type="button" class="btn small" data-add-menu="primary">添加菜单项</button>
+        <div class="menu-tools">
+          <select class="quick-add" data-quick-add="primary" aria-label="快捷添加站内链接">
+            <option value="">快捷添加…</option>
+            <optgroup label="站内">
+              <option data-title="首页" data-url="/">首页</option>
+              <option data-title="归档" data-url="/archive">归档</option>
+              <option data-title="搜索" data-url="/search">搜索</option>
+            </optgroup>
+            {{if .Pages}}
+            <optgroup label="页面">
+              {{range .Pages}}<option data-title="{{.Title}}" data-url="{{.URL}}">{{.Title}}</option>{{end}}
+            </optgroup>
+            {{end}}
+            {{if .Categories}}
+            <optgroup label="分类">
+              {{range .Categories}}<option data-title="{{.Title}}" data-url="{{.URL}}">{{.Title}}</option>{{end}}
+            </optgroup>
+            {{end}}
+          </select>
+          <button type="button" class="btn small" data-add-menu="primary">添加菜单项</button>
+        </div>
       </div>
       <p class="muted">显示在站点顶部。</p>
       <ul class="menu-list" data-menu="primary">
@@ -37,7 +57,27 @@
     <section class="box">
       <div class="menu-head">
         <h2>页脚</h2>
-        <button type="button" class="btn small" data-add-menu="footer">添加菜单项</button>
+        <div class="menu-tools">
+          <select class="quick-add" data-quick-add="footer" aria-label="快捷添加站内链接">
+            <option value="">快捷添加…</option>
+            <optgroup label="站内">
+              <option data-title="首页" data-url="/">首页</option>
+              <option data-title="归档" data-url="/archive">归档</option>
+              <option data-title="搜索" data-url="/search">搜索</option>
+            </optgroup>
+            {{if .Pages}}
+            <optgroup label="页面">
+              {{range .Pages}}<option data-title="{{.Title}}" data-url="{{.URL}}">{{.Title}}</option>{{end}}
+            </optgroup>
+            {{end}}
+            {{if .Categories}}
+            <optgroup label="分类">
+              {{range .Categories}}<option data-title="{{.Title}}" data-url="{{.URL}}">{{.Title}}</option>{{end}}
+            </optgroup>
+            {{end}}
+          </select>
+          <button type="button" class="btn small" data-add-menu="footer">添加菜单项</button>
+        </div>
       </div>
       <p class="muted">显示在页面底部，可留空。</p>
       <ul class="menu-list" data-menu="footer">

@@ -15,10 +15,17 @@ type menuRow struct {
 	Depth int
 }
 
+type menuLink struct {
+	Title string
+	URL   string
+}
+
 type menuPage struct {
 	adminPage
-	Primary []menuRow
-	Footer  []menuRow
+	Primary    []menuRow
+	Footer     []menuRow
+	Pages      []menuLink
+	Categories []menuLink
 }
 
 func (s *Server) handleMenus(w http.ResponseWriter, r *http.Request) {
@@ -33,6 +40,22 @@ func (s *Server) handleMenus(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("list footer menu", "error", err)
 	}
 	page.Footer = menuRows(footer)
+	pages, err := s.content.PublishedPages(r.Context())
+	if err != nil {
+		s.log.Error("list pages for menu", "error", err)
+	}
+	for _, item := range pages {
+		page.Pages = append(page.Pages, menuLink{Title: item.Title, URL: item.Path})
+	}
+	categories, err := s.content.CategoryTree(r.Context())
+	if err != nil {
+		s.log.Error("list categories for menu", "error", err)
+	}
+	for _, category := range categories {
+		page.Categories = append(page.Categories, menuLink{
+			Title: category.Name, URL: "/category/" + category.Slug,
+		})
+	}
 	page.Notice = r.URL.Query().Get("notice")
 	s.admin.render(w, http.StatusOK, "menus", page)
 }

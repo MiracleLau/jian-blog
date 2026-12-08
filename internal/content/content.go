@@ -235,6 +235,18 @@ func (s *Store) List(ctx context.Context, filter ListFilter) (ListResult, error)
 	return ListResult{Items: items, Total: total, Page: page, PerPage: perPage}, nil
 }
 
+// PublishedPages lists published pages (title and path) for the menu editor's
+// quick-add picker. Only published pages have a reachable URL.
+func (s *Store) PublishedPages(ctx context.Context) ([]model.Content, error) {
+	var items []model.Content
+	err := s.db.WithContext(ctx).
+		Select("title", "path").
+		Where("kind = ? AND status = ?", model.KindPage, model.StatusPublished).
+		Order("title").
+		Find(&items).Error
+	return items, err
+}
+
 func (s *Store) filtered(filter ListFilter, now time.Time) *gorm.DB {
 	query := s.db.Model(&model.Content{})
 	if filter.Kind != "" {
